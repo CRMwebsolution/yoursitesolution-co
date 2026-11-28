@@ -5,6 +5,7 @@ import { PageHero } from "@/components/page-hero";
 import { publishedProjects } from "@/config/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/work" },
   title: "Selected Work",
   description: "Selected website projects from Your Site Solution.",
   robots: publishedProjects.length ? undefined : { index: false, follow: true },

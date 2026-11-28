@@ -8,6 +8,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pricing" },
   title: "Website Pricing",
   description:
     "Straightforward pricing for custom small-business websites, with pay-in-full, monthly, and quarterly options.",

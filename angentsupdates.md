@@ -38,3 +38,10 @@
 
 - Updated n8n workflow `RYD9gLfzQtzQKQDv` (active version `5ff7f0d4-8068-4dc8-9df9-1d015a387c3a`) so morning digest links no longer point to `https://yoursitesolution.com/admin` and Gmail draft HTML keeps `Live preview:` explicitly labeled.
 - Verification run: `tsc --noEmit`, `eslint next.config.ts`, and `npm run build` (Next.js 16.2.6) passed.
+
+
+## 2026-11-27 — Codex
+
+- Switched prospect previews to 30-day encrypted, display-only links and removed analytics from personalized preview pages. Older links open a generic page with examples and a contact option.
+- Corrected canonical URLs on marketing pages and kept route URLs unchanged while scoping analytics to the marketing layout.
+- Hardened the contact, demo, and tool follow-up submission endpoint with field limits and a bounded webhook request.

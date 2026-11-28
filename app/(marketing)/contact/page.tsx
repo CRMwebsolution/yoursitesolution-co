@@ -5,6 +5,7 @@ import { PageHero } from "@/components/page-hero";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact",
   description:
     "Tell Cody what you need for your website or business automation project. Personal response within 12 hours.",

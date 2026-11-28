@@ -1,46 +1,36 @@
 import type { Metadata } from "next";
 import { OsintProspectPreview } from "@/components/osint-prospect-preview";
-import {
-  decodePreviewToken,
-  fallbackPreviewPayload,
-} from "@/lib/osint-preview";
+import { readProspectPreview } from "@/lib/prospect-preview-server";
 import "./for-preview.css";
 
-type ProspectPageProps = {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ t?: string }>;
+export const metadata: Metadata = {
+  title: "Website and automation concept",
+  robots: { index: false, follow: false, nocache: true },
+  referrer: "no-referrer",
 };
-
-export async function generateMetadata({
-  params,
-  searchParams,
-}: ProspectPageProps): Promise<Metadata> {
-  const { slug } = await params;
-  const { t } = await searchParams;
-  const decodedSlug = decodeURIComponent(slug);
-  const payload =
-    decodePreviewToken(t) ?? fallbackPreviewPayload(decodedSlug);
-
-  return {
-    title: `Concept for ${payload.n}`,
-    description: `Interactive website and automation concept prepared for ${payload.n} (${payload.c}, ${payload.co} County, NC) by Your Site Solution.`,
-    robots: {
-      index: false,
-      follow: false,
-      nocache: true,
-    },
-  };
-}
 
 export default async function ProspectPreviewPage({
   params,
   searchParams,
-}: ProspectPageProps) {
-  const { slug } = await params;
-  const { t } = await searchParams;
-  const decodedSlug = decodeURIComponent(slug);
-  const payload =
-    decodePreviewToken(t) ?? fallbackPreviewPayload(decodedSlug);
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ t?: string }>;
+}) {
+  const [{ slug }, { t }] = await Promise.all([params, searchParams]);
+  const payload = slug === "preview" ? readProspectPreview(t) : null;
+
+  if (!payload) {
+    return (
+      <main id="main-content" className="mx-auto max-w-2xl px-6 py-16">
+        <h1 className="text-3xl font-bold">This preview link has ended</h1>
+        <p className="mt-4">You can see more examples or ask Cody for a fresh preview.</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a className="button" href="/upgrades">See examples</a>
+          <a className="button button-outline" href="/contact">Contact Cody</a>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main id="main-content">

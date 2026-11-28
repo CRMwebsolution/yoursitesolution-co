@@ -15,6 +15,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/" },
   title: "Custom Websites for Small Businesses",
   description:
     "Affordable custom websites built around your business. Based in Newport, NC and serving small businesses nationwide.",

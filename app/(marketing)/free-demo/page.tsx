@@ -4,6 +4,7 @@ import { LeadForm } from "@/components/lead-form";
 import { PageHero } from "@/components/page-hero";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/free-demo" },
   title: "Free Website Demo",
   description:
     "Request a personally approved, semi-functional homepage demo for your small business.",

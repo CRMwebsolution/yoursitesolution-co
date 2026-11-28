@@ -3,6 +3,7 @@ import { PageHero } from "@/components/page-hero";
 import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/privacy" },
   title: "Privacy Policy",
   description: "How Your Site Solution handles form submissions, website tools, and analytics.",
 };

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import { LanguageProvider } from "@/components/language-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -36,11 +34,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Your Site Solution" }],
   creator: "Your Site Solution",
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "/",
     siteName: "Your Site Solution",
     title: "Your Site Solution | Custom Websites for Small Businesses",
     description:
@@ -86,17 +82,6 @@ export default function RootLayout({
           {children}
           <SiteFooter />
         </LanguageProvider>
-        <Analytics />
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-4LHWDF31BE"
-          strategy="afterInteractive"
-        />
-        <Script id="google-analytics" strategy="afterInteractive">{`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){window.dataLayer.push(arguments);}
-          gtag("js", new Date());
-          gtag("config", "G-4LHWDF31BE");
-        `}</Script>
       </body>
     </html>
   );

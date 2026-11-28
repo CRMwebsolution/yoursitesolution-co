@@ -6,6 +6,7 @@ import { PageHero } from "@/components/page-hero";
 import { SectionHeading } from "@/components/section-heading";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/automation" },
   title: "Business Automation",
   description:
     "Practical small-business automations for form responses, invoices, bookings, calendars, and repetitive admin work.",

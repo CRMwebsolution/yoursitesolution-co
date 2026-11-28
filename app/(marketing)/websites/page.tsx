@@ -6,6 +6,7 @@ import { PageHero } from "@/components/page-hero";
 import { SectionHeading } from "@/components/section-heading";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/websites" },
   title: "Custom Websites",
   description:
     "Affordable custom websites for small businesses, including copy, forms, domain setup, basic SEO, revisions, and launch support.",
