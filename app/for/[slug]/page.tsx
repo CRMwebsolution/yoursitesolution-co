@@ -1,3 +1,5 @@
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import type { Metadata } from "next";
 import { OsintProspectPreview } from "@/components/osint-prospect-preview";
 import { readProspectPreview } from "@/lib/prospect-preview-server";
@@ -21,14 +23,18 @@ export default async function ProspectPreviewPage({
 
   if (!payload) {
     return (
-      <main id="main-content" className="mx-auto max-w-2xl px-6 py-16">
-        <h1 className="text-3xl font-bold">This preview link has ended</h1>
-        <p className="mt-4">You can see more examples or ask Cody for a fresh preview.</p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a className="button" href="/upgrades">See examples</a>
-          <a className="button button-outline" href="/contact">Contact Cody</a>
-        </div>
-      </main>
+      <>
+        <SiteHeader />
+        <main id="main-content" className="mx-auto max-w-2xl px-6 py-16">
+          <h1 className="text-3xl font-bold">This preview link has ended</h1>
+          <p className="mt-4">You can see more examples or ask Cody for a fresh preview.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a className="button" href="/upgrades">See examples</a>
+            <a className="button button-outline" href="/contact">Contact Cody</a>
+          </div>
+        </main>
+        <SiteFooter />
+      </>
     );
   }
 

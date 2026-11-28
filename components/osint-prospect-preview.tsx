@@ -1,455 +1,299 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
+  ArrowUpRight,
+  CalendarDays,
   CheckCircle2,
+  ClipboardList,
   Clock,
-  ExternalLink,
   Mail,
+  MapPin,
   MessageSquareText,
-  Send,
-  ShieldCheck,
-  Sparkles,
-  Truck,
   Wrench,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import {
-  type DecodedPreviewPayload,
-  getProjectScopeOptions,
-} from "@/lib/osint-preview";
+import { getTradeConcept, type DecodedPreviewPayload } from "@/lib/osint-preview";
 
-type OsintProspectPreviewProps = {
-  payload: DecodedPreviewPayload;
-};
+type Props = { payload: DecodedPreviewPayload };
 
-export function OsintProspectPreview({ payload }: OsintProspectPreviewProps) {
-  const isJobMode = Boolean(payload.jt || payload.tr === "service_admin");
-  const showTrailerCard =
-    payload.f === "both" || payload.f === "3mtr_trailer" || !isJobMode;
+const estimateTimelines = ["As soon as possible", "In the next month", "In the next few months", "I’m planning ahead"];
+const serviceIcons = [ClipboardList, Wrench, CalendarDays];
 
-  const scopeOptions = getProjectScopeOptions(payload.tr);
-  const [projectType, setProjectType] = useState<string>(scopeOptions[0]);
-  const [timeline, setTimeline] = useState<string>("Within 30 Days");
-  const [propertyTown, setPropertyTown] = useState<string>(
-    `${payload.c}, NC`,
-  );
-  const [demoSubmitted, setDemoSubmitted] = useState<boolean>(false);
-
-  const initialHourly = payload.w ? Math.round(payload.w / 2080) : 21;
-  const [hourlyRate, setHourlyRate] = useState<number>(
-    Math.min(35, Math.max(16, initialHourly)),
-  );
-
-  const annualBase = hourlyRate * 2080;
-  const loadedPayroll = Math.round(annualBase * 1.18);
-  const monthlyLoadedPayroll = Math.round(loadedPayroll / 12);
-
-  const rawDuties =
-    payload.du && payload.du.length > 0
-      ? payload.du
-      : [
-          "24/7 Inquiry Capture & Instant Email Alerts",
-          "Automated Scheduling & Calendar Updates",
-          "Accepted-Job Invoice Creation Without Double Entry",
-          "Structured Lead Follow-Up & Customer Confirmations",
-        ];
-
-  const duties = rawDuties.map((duty) =>
-    duty.replace(
-      /24\/7 AI Phone & Missed-Call Triage/gi,
-      "24/7 Inquiry Capture & Instant Email Alerts",
-    ),
-  );
+function ConceptNav({ name, automation }: { name: string; automation: boolean }) {
+  const initials = name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toUpperCase() || "Y";
 
   return (
     <>
-      <div className="prospect-ribbon">
-        <div className="shell prospect-ribbon-inner">
-          <span className="prospect-ribbon-tag">
-            <Sparkles size={14} aria-hidden="true" />
-            Custom Interactive Concept
-          </span>
-          <span>
-            Prepared for <strong>{payload.n}</strong> ({payload.c},{" "}
-            {payload.co} County, NC) by{" "}
-            <strong>
-              {siteConfig.name} &middot; {siteConfig.location}
-            </strong>
-          </span>
+      <div className="concept-notice">
+        <div className="concept-width">
+          <span>Illustrative concept for <strong>{name}</strong></span>
+          <Link href="/work">Built by Your Site Solution <ArrowUpRight size={14} aria-hidden="true" /></Link>
         </div>
       </div>
-
-      {isJobMode ? (
-        <section className="prospect-hero">
-          <div className="blueprint-grid" aria-hidden="true" />
-          <div className="shell">
-            <p className="eyebrow eyebrow-light">
-              Back-office automation vs. repetitive admin overhead
-            </p>
-            <h1>
-              Take repetitive handoffs off your{" "}
-              <em>{payload.jt || "Office & Dispatch"}</em> desk in {payload.c}.
-            </h1>
-            <p className="prospect-lede">
-              Before spending weeks recruiting and training for manual data
-              entry, see how Eastern NC businesses automate intake replies,
-              accepted-job invoices, and calendar updates 24/7.
-            </p>
-
-            <div className="prospect-job-grid" style={{ marginTop: "2.25rem" }}>
-              <div className="prospect-panel">
-                <p className="prospect-panel-kicker">
-                  Workflows mapped from your role
-                </p>
-                <ul className="prospect-duty-list">
-                  {duties.map((duty) => (
-                    <li key={duty} className="prospect-duty-item">
-                      <CheckCircle2 aria-hidden="true" />
-                      <div>
-                        <strong>{duty}</strong>
-                        <span>
-                          Runs 24/7 including evenings, weekends, and jobsite
-                          hours — with instant email routing (optional SMS
-                          notifications available on an upgraded tier).
-                        </span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="prospect-slider-box">
-                  <div className="prospect-slider-top">
-                    <span>Local Hourly Wage Benchmark</span>
-                    <strong>${hourlyRate}/hr</strong>
-                  </div>
-                  <input
-                    type="range"
-                    min={16}
-                    max={35}
-                    value={hourlyRate}
-                    onChange={(e) => setHourlyRate(Number(e.target.value))}
-                    aria-label="Adjust local hourly wage benchmark"
-                  />
-                  <div className="prospect-slider-scale">
-                    <span>$16/hr ($33k base)</span>
-                    <span>$25/hr ($52k base)</span>
-                    <span>$35/hr ($72k base)</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="prospect-panel prospect-panel-featured">
-                <div>
-                  <p className="prospect-panel-kicker">
-                    Annual payroll vs. project-quoted automation
-                  </p>
-                  <div className="prospect-compare-stack">
-                    <div className="prospect-compare-card">
-                      <div className="prospect-compare-label">
-                        Full-Time Admin Payroll (Base + ~18% Taxes/Overhead)
-                      </div>
-                      <div className="prospect-compare-amount">
-                        ${loadedPayroll.toLocaleString("en-US")}/yr
-                      </div>
-                      <div className="prospect-compare-sub">
-                        ~${monthlyLoadedPayroll.toLocaleString("en-US")}/month
-                        ongoing &middot; 40 hrs/wk &middot; recruiting &amp;
-                        turnover lag
-                      </div>
-                    </div>
-
-                    <div className="prospect-compare-card prospect-compare-card-highlight">
-                      <div className="prospect-compare-label">
-                        {siteConfig.name} Custom Automation
-                      </div>
-                      <div className="prospect-compare-amount">
-                        One flat project quote
-                      </div>
-                      <div className="prospect-compare-sub">
-                        Quoted by the project, never by the hour &middot; 168
-                        hrs/wk (24/7) &middot; Instant email confirmations &amp;
-                        workflow routing (optional SMS tier available for a
-                        higher fee)
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="prospect-cta-actions">
-                  <Link className="button" href="/contact">
-                    Scope your workflow <ArrowRight aria-hidden="true" />
-                  </Link>
-                  <a
-                    className="button button-outline"
-                    href={`sms:${siteConfig.phoneHref}`}
-                  >
-                    <MessageSquareText aria-hidden="true" />
-                    Text Cody {siteConfig.phoneDisplay}
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      ) : (
-        <section className="prospect-hero">
-          <div className="blueprint-grid" aria-hidden="true" />
-          <div className="shell prospect-hero-grid">
-            <div>
-              <p className="eyebrow eyebrow-light">
-                <ShieldCheck aria-hidden="true" />
-                {payload.co} County Contractor Concept &middot; {payload.c}, NC
-              </p>
-              <h1>
-                {payload.n} <em>online estimate front door.</em>
-              </h1>
-              <p className="prospect-lede">
-                Built so {payload.c} and {payload.co} County property owners can
-                request a project estimate in under 60 seconds — firing an
-                instant email brief to you and an immediate email confirmation
-                to the customer while you are on the jobsite.
-              </p>
-
-              <div className="prospect-pillars">
-                <div className="prospect-pillar">
-                  <Clock aria-hidden="true" />
-                  <h2>60-Second Intake</h2>
-                  <p>
-                    Collects scope, town, and target timeline cleanly on mobile
-                    or desktop before you call back.
-                  </p>
-                </div>
-                <div className="prospect-pillar">
-                  <Mail aria-hidden="true" />
-                  <h2>Instant Email Alerts</h2>
-                  <p>
-                    Emails you and the homeowner right away. Optional SMS alerts
-                    are available for a higher fee.
-                  </p>
-                </div>
-                <div className="prospect-pillar">
-                  <Wrench aria-hidden="true" />
-                  <h2>Review Preview First</h2>
-                  <p>
-                    For basic websites, you review the completed preview before
-                    making your first payment.
-                  </p>
-                </div>
-              </div>
-
-              <div className="prospect-cta-actions">
-                <Link className="button" href="/free-demo">
-                  Claim this direction <ArrowRight aria-hidden="true" />
-                </Link>
-                <a
-                  className="text-link text-link-light"
-                  href={`sms:${siteConfig.phoneHref}`}
-                >
-                  Or text Cody at {siteConfig.phoneDisplay}{" "}
-                  <ArrowRight aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-
-            <div className="prospect-widget-card">
-              <div className="prospect-widget-head">
-                <span>Interactive Homeowner Estimate Demo</span>
-                <Wrench aria-hidden="true" />
-              </div>
-
-              {demoSubmitted ? (
-                <div className="prospect-demo-result">
-                  <div className="prospect-demo-badge">
-                    <CheckCircle2 aria-hidden="true" />
-                    Sample confirmation
-                  </div>
-                  <p>
-                    With this workflow set up, <strong>{payload.n}</strong>
-                    receives a structured email lead sheet (
-                    <strong>{projectType}</strong> &middot;{" "}
-                    <strong>{timeline}</strong> &middot;{" "}
-                    <strong>{propertyTown}</strong>) while the homeowner gets an
-                    instant branded email confirmation with next steps.
-                  </p>
-                  <p className="prospect-sms-note">
-                    Prefer text alerts too? Optional SMS notifications can be
-                    added on an upgraded higher-fee tier.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setDemoSubmitted(false)}
-                    className="prospect-reset-btn"
-                  >
-                    Test Another Estimate
-                  </button>
-                </div>
-              ) : (
-                <form
-                  className="prospect-form"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setDemoSubmitted(true);
-                  }}
-                >
-                  <div className="prospect-field">
-                    <label htmlFor="prospect-scope">Project Scope</label>
-                    <select
-                      id="prospect-scope"
-                      value={projectType}
-                      onChange={(e) => setProjectType(e.target.value)}
-                    >
-                      {scopeOptions.map((option) => (
-                        <option key={option} value={option}>
-                          {option}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div className="prospect-field">
-                    <label htmlFor="prospect-timeline">Target Timeline</label>
-                    <select
-                      id="prospect-timeline"
-                      value={timeline}
-                      onChange={(e) => setTimeline(e.target.value)}
-                    >
-                      <option value="Ready Now / Urgent">
-                        Ready Now / Urgent
-                      </option>
-                      <option value="Within 30 Days">Within 30 Days</option>
-                      <option value="Planning Next Quarter">
-                        Planning Next Quarter
-                      </option>
-                    </select>
-                  </div>
-
-                  <div className="prospect-field">
-                    <label htmlFor="prospect-town">Property Town</label>
-                    <input
-                      id="prospect-town"
-                      type="text"
-                      value={propertyTown}
-                      onChange={(e) => setPropertyTown(e.target.value)}
-                    />
-                  </div>
-
-                  <button type="submit" className="button prospect-submit">
-                    <Send aria-hidden="true" />
-                    Test 60-Second Quote Flow
-                  </button>
-                </form>
-              )}
-
-              <p className="prospect-widget-note">
-                Sample interactive flow prepared specifically for{" "}
-                <strong>{payload.n}</strong>. Built locally in Newport, NC —
-                personal response {siteConfig.responseTime}.
-              </p>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="section">
-        <div className="shell">
-          <div className="section-heading">
-            <p className="eyebrow">Straightforward numbers</p>
-            <h2>
-              Built in Newport, NC with <span>clear upfront pricing.</span>
-            </h2>
-            <p>
-              You talk directly to Cody — the person building your website or
-              workflow. Review the completed preview first on basic website
-              builds, then pay once or spread payments across 12 months.
-            </p>
-          </div>
-
-          <div className="prospect-rates-grid">
-            <article className="prospect-rate-card">
-              <h3>{siteConfig.pricing.singlePage.name}</h3>
-              <div className="prospect-rate-price">
-                ${siteConfig.pricing.singlePage.price}{" "}
-                <span>pay in full</span>
-              </div>
-              <div className="prospect-rate-meta">
-                Or ${siteConfig.pricing.singlePage.monthly}/mo &times; 12
-                &middot; ${siteConfig.pricing.singlePage.quarterly}/qtr &times;
-                4
-              </div>
-              <p>
-                {siteConfig.pricing.singlePage.description} Includes custom
-                design, mobile-ready layout, basic SEO setup, and instant email
-                inquiry notifications.
-              </p>
-            </article>
-
-            <article className="prospect-rate-card prospect-rate-card-featured">
-              <h3>{siteConfig.pricing.basic.name}</h3>
-              <div className="prospect-rate-price">
-                ${siteConfig.pricing.basic.price} <span>pay in full</span>
-              </div>
-              <div className="prospect-rate-meta">
-                Or ${siteConfig.pricing.basic.monthly}/mo &times; 12 &middot; $
-                {siteConfig.pricing.basic.quarterly}/qtr &times; 4
-              </div>
-              <p>
-                {siteConfig.pricing.basic.description} Includes domain setup,
-                Google Business Profile guidance, two revision rounds, and 30
-                days of post-launch support.
-              </p>
-            </article>
-
-            <article className="prospect-rate-card">
-              <h3>Custom Automations &amp; Upgrades</h3>
-              <div className="prospect-rate-price">
-                Project <span>flat quote</span>
-              </div>
-              <div className="prospect-rate-meta">
-                Optional care plan: ${siteConfig.pricing.care.monthly}/mo
-              </div>
-              <p>
-                Automated form replies, invoice generation, calendar updates,
-                photo-quote intake, or upgraded SMS notifications — scoped
-                around the exact job before work starts.
-              </p>
-            </article>
-          </div>
-
-          {showTrailerCard ? (
-            <div className="prospect-trailer-banner">
-              <div className="prospect-trailer-copy">
-                <span className="prospect-trailer-kicker">
-                  <Truck aria-hidden="true" />
-                  Local Jobsite Capacity &middot; 3M Trailer Rental
-                </span>
-                <h3>
-                  Need overflow dump, utility, or car trailer capacity near{" "}
-                  {payload.c}?
-                </h3>
-                <p>
-                  Our driveway-safe dump, utility, and car trailers protect
-                  residential concrete and pavers while skipping municipal
-                  street-dumpster permits. Self-serve smart-lock pickup serving
-                  Carteret, Craven, Onslow, and Jones Counties — with same-day
-                  pickup, depending on availability.
-                </p>
-              </div>
-              <a
-                className="button button-dark"
-                href="https://3mtr.com"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Check 3mtr.com Availability{" "}
-                <ExternalLink aria-hidden="true" />
-              </a>
-            </div>
-          ) : null}
+      <nav className="concept-nav concept-width" aria-label="Concept navigation">
+        <a href="#concept-top" className="concept-identity">
+          <span className="concept-monogram" aria-hidden="true">{initials}</span>
+          <span>{name}</span>
+        </a>
+        <div className="concept-nav-links">
+          <a href={automation ? "#workflow" : "#services"}>{automation ? "Workflow" : "Services"}</a>
+          <a className="concept-nav-action" href={automation ? "#workflow-demo" : "#estimate"}>
+            {automation ? "Try the demo" : "Request an estimate"}
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
         </div>
-      </section>
+      </nav>
     </>
   );
+}
+
+function BuildFooter({ automation, showTrailer }: { automation: boolean; showTrailer: boolean }) {
+  return (
+    <footer className="concept-footer">
+      <div className="concept-width">
+        {showTrailer && (
+          <aside className="concept-rental">
+            <p><strong>Need a backup trailer?</strong> 3 M Trailer Rental in Newport rents dump and utility trailers by the day or week.</p>
+            <a href="https://3mtr.com" target="_blank" rel="noopener noreferrer">Check availability <ArrowUpRight size={15} aria-hidden="true" /></a>
+          </aside>
+        )}
+        <div className="concept-footer-row">
+          <div>
+            <p className="concept-kicker">Your Site Solution · Newport, NC</p>
+            <h2>{automation ? "Want to try this with your own process?" : "Want a site like this for your business?"}</h2>
+            <p>{automation ? "Tell Cody which handoff takes the most time and what you use today." : "Tell Cody which services you want to feature and how customers should get in touch."}</p>
+          </div>
+          <div className="concept-actions">
+            <Link className="concept-button" href={automation ? "/contact" : "/free-demo"}>
+              {automation ? "Talk through your workflow" : "Request a mockup"} <ArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <Link className="concept-link" href="/pricing">See pricing <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function EstimateConcept({ payload }: Props) {
+  const concept = getTradeConcept(payload.tr);
+  const [service, setService] = useState(concept.services[0].title);
+  const [location, setLocation] = useState(payload.c);
+  const [timing, setTiming] = useState(estimateTimelines[1]);
+  const [submitted, setSubmitted] = useState(false);
+
+  function submitEstimate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitted(true);
+  }
+
+  return (
+    <div className="concept-site" data-theme={concept.theme} id="concept-top">
+      <ConceptNav name={payload.n} automation={false} />
+      <section className="concept-width concept-hero">
+        <div className="concept-hero-copy">
+          <p className="concept-kicker"><MapPin size={15} aria-hidden="true" /> {concept.sector} · {payload.c}, NC</p>
+          <h1>{concept.headline} <em>{concept.accent}</em></h1>
+          <p className="concept-lede">{concept.description}</p>
+          <div className="concept-actions">
+            <a className="concept-button" href="#estimate">Try an estimate request <ArrowRight size={18} aria-hidden="true" /></a>
+            <a className="concept-link" href="#services">Browse example services</a>
+          </div>
+        </div>
+        {concept.image ? (
+          <figure className="concept-figure">
+            <div className="concept-photo">
+              <Image
+                src={"/prospect/" + concept.image.name + ".png"}
+                alt={concept.image.alt}
+                fill
+                sizes="(max-width: 780px) 95vw, (max-width: 1232px) 53vw, 610px"
+                fetchPriority="high"
+              />
+            </div>
+            <figcaption><strong>{concept.image.caption}</strong><span>Illustrative image</span></figcaption>
+          </figure>
+        ) : (
+          <div className="concept-service-visual" aria-label="Example service request">
+            <span className="concept-window-icon"><Wrench size={23} aria-hidden="true" /></span>
+            <p className="concept-kicker">Example service request</p>
+            <h2>{concept.sector} in {payload.c}</h2>
+            <dl>
+              <div><dt>Type</dt><dd>Service call</dd></div>
+              <div><dt>Location</dt><dd>{payload.c}, NC</dd></div>
+              <div><dt>Timing</dt><dd>As soon as possible</dd></div>
+            </dl>
+          </div>
+        )}
+      </section>
+
+      <section className="concept-width concept-services" id="services">
+        <div className="concept-section-heading">
+          <div>
+            <p className="concept-kicker">Example services</p>
+            <h2>What can we help with?</h2>
+          </div>
+          <p>See how customers could choose the right kind of work and get straight to the request.</p>
+        </div>
+        <div className="concept-service-grid">
+          {concept.services.map(({ title, detail }, index) => {
+            const Icon = serviceIcons[index];
+            return (
+              <article key={title} className="concept-service-card">
+                <Icon size={23} aria-hidden="true" />
+                <h3>{title}</h3>
+                <p>{detail}</p>
+                <a href="#estimate" aria-label={"Try an estimate for " + title} onClick={() => {
+                  setService(title);
+                  setSubmitted(false);
+                }}>Try this request <ArrowUpRight size={15} aria-hidden="true" /></a>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="concept-estimate-band" id="estimate">
+        <section className="concept-width concept-interactive">
+          <div>
+            <p className="concept-kicker">Interactive demo</p>
+            <h2>See what happens after a customer clicks “Request an estimate.”</h2>
+            <p className="concept-lede">Try a sample request to see the details the crew would receive and the confirmation the customer would see.</p>
+            <p className="concept-demo-note">Demo only. Nothing is sent.</p>
+          </div>
+          <div className="concept-form-card">
+            {submitted ? (
+              <div className="concept-result" role="status">
+                <div className="concept-result-title"><CheckCircle2 size={23} aria-hidden="true" /><h3>Sample request received</h3></div>
+                <p>Thanks for the details. {payload.n} would review your request and be in touch to talk through the next step.</p>
+                <dl>
+                  <div><dt>Service</dt><dd>{service}</dd></div>
+                  <div><dt>Location</dt><dd>{location.trim()}</dd></div>
+                  <div><dt>Timing</dt><dd>{timing}</dd></div>
+                </dl>
+                <button className="concept-link" type="button" onClick={() => setSubmitted(false)}>Try another request</button>
+              </div>
+            ) : (
+              <form onSubmit={submitEstimate}>
+                <h3>Request an estimate</h3>
+                <label htmlFor="concept-service">What are you planning?</label>
+                <select id="concept-service" value={service} onChange={(event) => setService(event.target.value)}>
+                  {concept.services.map((item) => <option key={item.title}>{item.title}</option>)}
+                  <option>Something else</option>
+                </select>
+                <label htmlFor="concept-location">Where is the property?</label>
+                <input id="concept-location" value={location} onChange={(event) => setLocation(event.target.value)} maxLength={80} required placeholder="Town or ZIP code" />
+                <label htmlFor="concept-timing">When would you like to start?</label>
+                <select id="concept-timing" value={timing} onChange={(event) => setTiming(event.target.value)}>
+                  {estimateTimelines.map((option) => <option key={option}>{option}</option>)}
+                </select>
+                <button className="concept-button" type="submit">Preview the response <ArrowRight size={18} aria-hidden="true" /></button>
+              </form>
+            )}
+          </div>
+        </section>
+      </div>
+      <BuildFooter automation={false} showTrailer={payload.f === "both" || payload.f === "3mtr_trailer"} />
+    </div>
+  );
+}
+
+const scenarios = [
+  {
+    label: "New inquiry",
+    event: "Customer asks for an estimate",
+    action: "Collect the details and confirm receipt",
+    outcome: "A request with the customer’s project type, location, and preferred timing lands in your inbox.",
+    stages: ["Request received", "Customer confirmation queued", "Team receives the request"],
+  },
+  {
+    label: "Scheduling",
+    event: "Customer asks for an appointment",
+    action: "Capture the preferred time and flag it for review",
+    outcome: "The team sees the requested date and any notes, then confirms a time that really works.",
+    stages: ["Preferred date collected", "Calendar request queued", "Team reviews and confirms"],
+  },
+  {
+    label: "Follow-up",
+    event: "An estimate is waiting for a reply",
+    action: "Put the next step in the team’s queue",
+    outcome: "The team gets a reminder tied to the original quote, with the context needed to pick up where they left off.",
+    stages: ["Estimate status checked", "Follow-up reminder queued", "Team receives the context"],
+  },
+];
+
+function WorkflowConcept({ payload }: Props) {
+  const [selected, setSelected] = useState(0);
+  const [ran, setRan] = useState(false);
+  const [requests, setRequests] = useState(20);
+  const scenario = scenarios[selected];
+
+  return (
+    <div className="concept-site" data-theme="workflow" id="concept-top">
+      <ConceptNav name={payload.n} automation />
+      <section className="concept-width concept-hero concept-workflow-hero" id="workflow">
+        <div className="concept-hero-copy">
+          <p className="concept-kicker"><MapPin size={15} aria-hidden="true" /> Workflow concept · {payload.c}, NC</p>
+          <h1>From first inquiry <em>to the next step.</em></h1>
+          <p className="concept-lede">See how requests, scheduling, and follow-ups could move through one process for {payload.n}, with a clear place for your team to take over.</p>
+          <div className="concept-actions">
+            <a className="concept-button" href="#workflow-demo">Try a sample workflow <ArrowRight size={18} aria-hidden="true" /></a>
+          </div>
+        </div>
+        <div className="concept-workflow-card" id="workflow-demo">
+          <div className="concept-workflow-header">
+            <div><p className="concept-kicker">Interactive demo</p><h2>Follow one request</h2></div>
+            <span className="concept-window-icon"><MessageSquareText size={23} aria-hidden="true" /></span>
+          </div>
+          <div className="concept-scenario-list" aria-label="Workflow examples" role="group">
+            {scenarios.map(({ label }, index) => (
+              <button type="button" key={label} aria-pressed={index === selected} onClick={() => {
+                setSelected(index);
+                setRan(false);
+              }}>{label}</button>
+            ))}
+          </div>
+          <ol className="concept-workflow-steps">
+            <li><Mail size={20} aria-hidden="true" /><div><p>What comes in</p><strong>{scenario.event}</strong></div></li>
+            <li><Clock size={20} aria-hidden="true" /><div><p>What the workflow does</p><strong>{scenario.action}</strong></div></li>
+            <li><CheckCircle2 size={20} aria-hidden="true" /><div><p>What the team gets</p><strong>{scenario.outcome}</strong></div></li>
+          </ol>
+          <button className="concept-button" type="button" onClick={() => setRan(true)}>
+            Run sample <ArrowRight size={18} aria-hidden="true" />
+          </button>
+          {ran && (
+            <div className="concept-run-result" role="status">
+              <strong>Sample run complete</strong>
+              <ul>{scenario.stages.map((stage) => <li key={stage}><CheckCircle2 size={15} aria-hidden="true" /> {stage}</li>)}</ul>
+              <p>Demo only. Nothing is sent.</p>
+            </div>
+          )}
+        </div>
+      </section>
+      <section className="concept-estimate-band">
+        <div className="concept-width concept-interactive">
+          <div>
+            <p className="concept-kicker">Time estimate</p>
+            <h2>How much time could this give you back?</h2>
+            <p className="concept-lede">This example assumes five minutes of manual work per request. The actual time saved depends on your process.</p>
+          </div>
+          <div className="concept-form-card concept-time">
+            <label htmlFor="concept-volume">Requests per week <strong>{requests}</strong></label>
+            <input id="concept-volume" type="range" min={0} max={100} step={5} value={requests} onChange={(event) => setRequests(Number(event.target.value))} />
+            <p><strong>{(requests * 5 / 60).toFixed(1)}</strong> hours per week in the example</p>
+          </div>
+        </div>
+      </section>
+      <BuildFooter automation showTrailer={payload.f === "both" || payload.f === "3mtr_trailer"} />
+    </div>
+  );
+}
+
+export function OsintProspectPreview({ payload }: Props) {
+  if (payload.tr === "service_admin" || payload.jt) return <WorkflowConcept payload={payload} />;
+  return <EstimateConcept payload={payload} />;
 }

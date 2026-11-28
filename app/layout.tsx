@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { LanguageProvider } from "@/components/language-provider";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 import "./brand.css";
 
@@ -78,9 +76,7 @@ export default function RootLayout({
           <a className="skip-link" href="#main-content">
             Skip to content
           </a>
-          <SiteHeader />
           {children}
-          <SiteFooter />
         </LanguageProvider>
       </body>
     </html>

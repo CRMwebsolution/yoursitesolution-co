@@ -1,510 +1,684 @@
-.prospect-ribbon {
-  border-bottom: 1px solid rgba(250, 250, 247, 0.14);
-  background: #16382c;
-  color: #e6dfd3;
-  padding: 0.65rem 0;
-  font-size: 0.78rem;
+.concept-site {
+  --concept-ink: #222820;
+  --concept-muted: #4d594d;
+  --concept-paper: #f6f4ed;
+  --concept-card: #fffcf6;
+  --concept-line: #d8d9cd;
+  --concept-accent: #40543d;
+  --concept-wash: #e8ece0;
+  --concept-white: #fffdf7;
+  color: var(--concept-ink);
+  background: var(--concept-paper);
+  font-family: var(--font-source), system-ui, sans-serif;
 }
 
-.prospect-ribbon-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.2rem;
+.concept-site[data-theme="marine"] {
+  --concept-ink: #142d34;
+  --concept-muted: #405d64;
+  --concept-paper: #f0f5f4;
+  --concept-card: #f9fcfa;
+  --concept-line: #cbdedc;
+  --concept-accent: #245868;
+  --concept-wash: #dcebe8;
 }
 
-.prospect-ribbon strong {
-  color: var(--salt);
-  font-weight: 700;
+.concept-site[data-theme="roof"] {
+  --concept-ink: #26292c;
+  --concept-muted: #505960;
+  --concept-paper: #f3f2ee;
+  --concept-card: #fffcf8;
+  --concept-line: #d8d7d2;
+  --concept-accent: #855239;
+  --concept-wash: #eee4da;
 }
 
-.prospect-ribbon-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: #e08a5a;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.concept-site[data-theme="deck"] {
+  --concept-ink: #302720;
+  --concept-muted: #5e4d41;
+  --concept-paper: #f9f3e8;
+  --concept-card: #fffbf0;
+  --concept-line: #dfd2bf;
+  --concept-accent: #855638;
+  --concept-wash: #eee0ce;
 }
 
-.prospect-hero {
-  position: relative;
-  overflow: hidden;
-  background: var(--pine);
-  color: var(--salt);
-  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+.concept-site[data-theme="service"],
+.concept-site[data-theme="workflow"] {
+  --concept-ink: #203531;
+  --concept-muted: #43615a;
+  --concept-paper: #edf3ef;
+  --concept-card: #fbfefb;
+  --concept-line: #d1dfd9;
+  --concept-accent: #286456;
+  --concept-wash: #dcebe4;
 }
 
-.prospect-hero-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
-  align-items: start;
-  gap: clamp(2.2rem, 5vw, 4.5rem);
+.concept-width {
+  width: min(1192px, calc(100% - 2 * clamp(1rem, 4vw, 3.75rem)));
+  margin-inline: auto;
 }
 
-.prospect-hero h1 {
+.concept-site h1,
+.concept-site h2,
+.concept-site h3,
+.concept-site p {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5.2vw, 4.4rem);
-  font-weight: 600;
+}
+
+.concept-site h1,
+.concept-site h2,
+.concept-site h3 {
+  color: var(--concept-ink);
+  line-height: 1.05;
   letter-spacing: -0.035em;
-  line-height: 0.98;
   text-wrap: balance;
 }
 
-.prospect-hero h1 em {
-  color: #e08a5a;
-  font-style: italic;
+.concept-site h1,
+.concept-site h2 {
+  font-family: var(--font-serif), Georgia, serif;
 }
 
-.prospect-lede {
-  max-width: 620px;
-  margin: 1.35rem 0 0;
-  color: #d5cfc4;
-  font-size: clamp(1rem, 1.5vw, 1.15rem);
-  line-height: 1.65;
+.concept-site h1 {
+  font-size: clamp(3rem, 5.5vw, 5.65rem);
+  font-weight: 650;
+  letter-spacing: -0.07em;
+  overflow-wrap: anywhere;
 }
 
-.prospect-pillars {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.85rem;
-  margin-top: 2rem;
-}
-
-.prospect-pillar {
-  border: 1px solid rgba(250, 250, 247, 0.14);
-  border-radius: 6px;
-  background: rgba(22, 56, 44, 0.72);
-  padding: 1rem;
-}
-
-.prospect-pillar svg {
-  width: 18px;
-  height: 18px;
-  color: #e08a5a;
-}
-
-.prospect-pillar h2 {
-  margin: 0.6rem 0 0.25rem;
-  font-family: var(--font-body);
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: var(--salt);
-}
-
-.prospect-pillar p {
-  margin: 0;
-  color: #cbc4b8;
-  font-size: 0.78rem;
-  line-height: 1.45;
-}
-
-.prospect-widget-card {
-  border: 1px solid var(--line);
-  border-top: 4px solid var(--copper);
-  border-radius: 8px;
-  background: var(--salt);
-  color: var(--pitch);
-  padding: clamp(1.35rem, 3vw, 1.85rem);
-  box-shadow: 0 22px 42px rgba(16, 24, 20, 0.24);
-}
-
-.prospect-widget-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 0.9rem;
-  margin-bottom: 1.15rem;
-}
-
-.prospect-widget-head span {
-  color: var(--copper);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-.prospect-widget-head svg {
-  width: 18px;
-  height: 18px;
-  color: var(--pine);
-}
-
-.prospect-form {
-  display: grid;
-  gap: 0.95rem;
-}
-
-.prospect-field label {
+.concept-site h1 em {
   display: block;
-  margin-bottom: 0.35rem;
-  color: var(--pitch);
-  font-size: 0.8rem;
+  color: var(--concept-accent);
+  font-weight: 550;
+}
+
+.concept-site h2 {
+  font-size: clamp(2.05rem, 3.8vw, 3.4rem);
+  font-weight: 650;
+}
+
+.concept-site h3 {
+  font-size: 1.4rem;
   font-weight: 700;
 }
 
-.prospect-field select,
-.prospect-field input {
+.concept-site :focus-visible {
+  outline: 2px solid var(--concept-accent);
+  outline-offset: 4px;
+}
+
+.concept-site [id] {
+  scroll-margin-top: 1.5rem;
+}
+
+.concept-notice {
+  background: var(--concept-ink);
+  color: var(--concept-white);
+  font-size: 0.82rem;
+}
+
+.concept-notice > div,
+.concept-nav,
+.concept-nav-links,
+.concept-identity,
+.concept-actions {
+  display: flex;
+  align-items: center;
+}
+
+.concept-notice > div {
+  min-height: 2.6rem;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 0.45rem;
+}
+
+.concept-notice a,
+.concept-nav a,
+.concept-button,
+.concept-link,
+.concept-service-card a,
+.concept-rental a {
+  text-decoration: none;
+}
+
+.concept-notice a,
+.concept-nav-action,
+.concept-button,
+.concept-link,
+.concept-service-card a,
+.concept-rental a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.concept-notice a {
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.concept-nav {
+  min-height: 4.75rem;
+  padding-block: 0.75rem;
+  justify-content: space-between;
+  gap: 0.85rem;
+  border-bottom: 1px solid var(--concept-line);
+}
+
+.concept-identity {
+  min-width: 0;
+  gap: 0.7rem;
+  color: var(--concept-ink);
+  font-size: clamp(0.95rem, 1.7vw, 1.22rem);
+  font-weight: 750;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.concept-monogram,
+.concept-window-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  background: var(--concept-wash);
+  border: 1px solid var(--concept-line);
+  color: var(--concept-accent);
+  border-radius: 0.35rem;
+  font-weight: 750;
+  letter-spacing: -0.07em;
+}
+
+.concept-nav-links {
+  flex: 0 0 auto;
+  gap: clamp(0.65rem, 2.5vw, 1.9rem);
+}
+
+.concept-nav-links a {
+  color: var(--concept-ink);
+  font-weight: 650;
+  font-size: 0.89rem;
+}
+
+.concept-nav-links .concept-nav-action {
+  min-height: 2.6rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--concept-line);
+  border-radius: 0.35rem;
+  color: var(--concept-accent);
+}
+
+.concept-nav-links .concept-nav-action:hover {
+  background: var(--concept-wash);
+}
+
+.concept-kicker {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.38rem;
+  color: var(--concept-accent);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.095em;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.concept-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  align-items: center;
+  gap: clamp(1.8rem, 5vw, 5rem);
+  padding-block: clamp(2.6rem, 6vw, 5.5rem);
+}
+
+.concept-hero h1 {
+  margin-top: 0.85rem;
+}
+
+.concept-site .concept-lede {
+  max-width: 34rem;
+  margin-top: 1.1rem;
+  color: var(--concept-muted);
+  font-size: clamp(1.03rem, 1.5vw, 1.22rem);
+  line-height: 1.54;
+}
+
+.concept-actions {
+  flex-wrap: wrap;
+  gap: 0.75rem 1.2rem;
+  margin-top: 1.65rem;
+}
+
+.concept-button {
+  justify-content: space-between;
+  min-height: 3rem;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
+  color: var(--concept-white);
+  background: var(--concept-accent);
+  font-size: 0.95rem;
+  font-weight: 750;
+  line-height: 1.18;
+  cursor: pointer;
+}
+
+.concept-button:hover {
+  background: var(--concept-ink);
+}
+
+.concept-link,
+.concept-service-card a,
+.concept-rental a {
+  min-height: 2.55rem;
+  color: var(--concept-accent);
+  font-weight: 750;
+  font-size: 0.92rem;
+  line-height: 1.2;
+}
+
+button.concept-link {
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.concept-link:hover,
+.concept-service-card a:hover,
+.concept-rental a:hover,
+.concept-notice a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.concept-figure {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  border: 1px solid var(--concept-line);
+  box-shadow: 0 15px 40px color-mix(in srgb, var(--concept-ink) 11%, transparent);
+  background: var(--concept-card);
+}
+
+.concept-photo {
+  position: relative;
+  aspect-ratio: 6 / 5;
+  background: var(--concept-wash);
+}
+
+.concept-photo img {
+  object-fit: cover;
+}
+
+.concept-figure figcaption {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.18rem 0.8rem;
+  padding: 0.75rem 1rem;
+  color: var(--concept-muted);
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.concept-figure figcaption strong {
+  color: var(--concept-ink);
+}
+
+.concept-services {
+  padding-block: 0.7rem clamp(2.65rem, 5.5vw, 5.25rem);
+}
+
+.concept-section-heading {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 20rem);
+  align-items: end;
+  gap: 0.8rem 2rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--concept-line);
+}
+
+.concept-section-heading h2,
+.concept-interactive h2,
+.concept-footer h2 {
+  margin-top: 0.45rem;
+}
+
+.concept-section-heading > p,
+.concept-service-card > p,
+.concept-footer-row > div > p:last-child,
+.concept-result > p {
+  color: var(--concept-muted);
+  line-height: 1.46;
+}
+
+.concept-service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.concept-service-card,
+.concept-form-card,
+.concept-workflow-card,
+.concept-service-visual {
+  border: 1px solid var(--concept-line);
+  border-radius: 0.55rem;
+  background: var(--concept-card);
+}
+
+.concept-service-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: clamp(1rem, 2.1vw, 1.7rem);
+}
+
+.concept-service-card > svg,
+.concept-result-title > svg,
+.concept-workflow-steps svg,
+.concept-run-result svg {
+  flex-shrink: 0;
+  color: var(--concept-accent);
+}
+
+.concept-service-card a {
+  margin-top: auto;
+}
+
+.concept-service-visual,
+.concept-workflow-card {
+  padding: clamp(1.15rem, 3.3vw, 2.2rem);
+  box-shadow: 0 12px 40px color-mix(in srgb, var(--concept-ink) 8%, transparent);
+}
+
+.concept-service-visual > .concept-kicker {
+  display: flex;
+  margin-block: 1.15rem 0.5rem;
+}
+
+.concept-estimate-band {
+  background: var(--concept-wash);
+  border-block: 1px solid var(--concept-line);
+}
+
+.concept-interactive {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(1.5rem, 6vw, 5.5rem);
+  align-items: center;
+  padding-block: clamp(2.5rem, 5.5vw, 5rem);
+}
+
+.concept-site .concept-demo-note {
+  margin-top: 0.85rem;
+  color: var(--concept-muted);
+  font-size: 0.88rem;
+}
+
+.concept-form-card {
+  padding: clamp(1.1rem, 3vw, 2rem);
+}
+
+.concept-form-card form {
+  display: grid;
+  gap: 0.42rem;
+}
+
+.concept-form-card h3 {
+  margin-bottom: 0.55rem;
+}
+
+.concept-form-card label {
+  color: var(--concept-ink);
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+.concept-form-card select,
+.concept-form-card input:not([type="range"]) {
   width: 100%;
-  min-height: 44px;
-  border: 1px solid var(--input);
-  border-radius: 6px;
-  background: var(--parchment);
-  color: var(--pitch);
-  padding: 0.6rem 0.8rem;
+  min-height: 2.8rem;
+  padding: 0.55rem 0.65rem;
+  margin-bottom: 0.45rem;
+  border: 1px solid var(--concept-line);
+  border-radius: 0.32rem;
+  background: var(--concept-white);
+  color: var(--concept-ink);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.concept-form-card .concept-button {
+  width: 100%;
+  margin-top: 0.55rem;
+}
+
+.concept-result-title,
+.concept-workflow-header {
+  display: flex;
+  align-items: start;
+  gap: 0.6rem;
+}
+
+.concept-result-title h3 {
+  margin-bottom: 0;
+}
+
+.concept-result > p {
+  margin-top: 0.75rem;
+}
+
+.concept-result dl,
+.concept-service-visual dl {
+  display: grid;
+  gap: 0;
+  margin: 1rem 0 0.4rem;
+}
+
+.concept-result dl > div,
+.concept-service-visual dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 0.55rem;
+  padding-block: 0.55rem;
+  border-top: 1px solid var(--concept-line);
+  overflow-wrap: anywhere;
   font-size: 0.9rem;
 }
 
-.prospect-submit {
-  width: 100%;
-  cursor: pointer;
+.concept-result dt,
+.concept-service-visual dt {
+  color: var(--concept-muted);
 }
 
-.prospect-widget-note {
-  margin: 0.75rem 0 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1.45;
+.concept-result dd,
+.concept-service-visual dd {
+  margin: 0;
+  font-weight: 700;
 }
 
-.prospect-demo-result {
-  border: 1px solid rgba(31, 74, 58, 0.25);
-  border-radius: 6px;
-  background: var(--parchment);
-  padding: 1.15rem;
-}
-
-.prospect-demo-badge {
-  display: inline-flex;
+.concept-workflow-header {
+  justify-content: space-between;
   align-items: center;
-  gap: 0.45rem;
-  color: var(--pine);
-  font-size: 0.84rem;
-  font-weight: 800;
 }
 
-.prospect-demo-badge svg {
-  width: 18px;
-  height: 18px;
-  color: var(--pine);
+.concept-workflow-header h2 {
+  font-size: clamp(1.58rem, 3.4vw, 2.45rem);
+  margin-top: 0.36rem;
 }
 
-.prospect-demo-result p {
-  margin: 0.65rem 0 0;
-  color: var(--pitch);
-  font-size: 0.86rem;
-  line-height: 1.55;
+.concept-scenario-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
 }
 
-.prospect-demo-result .prospect-sms-note {
-  color: var(--muted);
-  font-size: 0.76rem;
-}
-
-.prospect-reset-btn {
-  margin-top: 0.9rem;
-  border: 1px solid var(--pine);
-  border-radius: 5px;
-  background: var(--salt);
-  color: var(--pine);
-  padding: 0.45rem 0.85rem;
-  font-size: 0.75rem;
+.concept-scenario-list button {
+  min-height: 2.65rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--concept-line);
+  border-radius: 0.3rem;
+  background: var(--concept-card);
+  color: var(--concept-ink);
+  font: inherit;
+  font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
 }
 
-/* Mode B: Admin / Dispatcher Job Calculator */
-.prospect-job-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-  gap: 1.75rem;
-  align-items: stretch;
+.concept-scenario-list button[aria-pressed="true"] {
+  border-color: var(--concept-accent);
+  color: var(--concept-white);
+  background: var(--concept-accent);
 }
 
-.prospect-panel {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--salt);
-  color: var(--pitch);
-  padding: clamp(1.35rem, 3vw, 2rem);
-}
-
-.prospect-panel-featured {
-  border-top: 4px solid var(--copper);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.prospect-panel-kicker {
-  margin: 0 0 1rem;
-  color: var(--copper);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-.prospect-duty-list {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
+.concept-workflow-steps,
+.concept-run-result ul {
+  margin: 1rem 0;
   padding: 0;
   list-style: none;
 }
 
-.prospect-duty-item {
+.concept-workflow-steps li {
   display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--parchment);
-  padding: 0.9rem 1rem;
+  align-items: start;
+  gap: 0.72rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--concept-line);
+  font-size: 0.94rem;
+  line-height: 1.35;
 }
 
-.prospect-duty-item svg {
-  width: 18px;
-  height: 18px;
-  margin-top: 0.15rem;
-  color: var(--pine);
+.concept-workflow-steps li p {
+  margin-bottom: 0.18rem;
+  color: var(--concept-muted);
+  font-size: 0.8rem;
 }
 
-.prospect-duty-item strong {
-  display: block;
+.concept-run-result {
+  margin-top: 0.85rem;
+  padding: 0.75rem;
+  background: var(--concept-wash);
+  border-radius: 0.35rem;
   font-size: 0.9rem;
-  color: var(--pitch);
 }
 
-.prospect-duty-item span {
-  display: block;
-  margin-top: 0.2rem;
-  color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.45;
+.concept-run-result ul {
+  margin-block: 0.4rem;
 }
 
-.prospect-slider-box {
-  margin-top: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--parchment);
-  padding: 1rem;
-}
-
-.prospect-slider-top {
+.concept-run-result li {
   display: flex;
   align-items: center;
+  gap: 0.35rem;
+  padding-block: 0.16rem;
+}
+
+.concept-run-result p {
+  color: var(--concept-muted);
+}
+
+.concept-time label {
+  display: flex;
   justify-content: space-between;
-  font-size: 0.82rem;
-  font-weight: 700;
+  gap: 1rem;
 }
 
-.prospect-slider-top strong {
-  color: var(--pine);
-  font-size: 1rem;
-}
-
-.prospect-slider-box input[type="range"] {
+.concept-time input {
   width: 100%;
+  margin-block: 0.95rem;
+  accent-color: var(--concept-accent);
+}
+
+.concept-time p > strong {
+  color: var(--concept-accent);
+  font-size: 1.6rem;
+}
+
+.concept-footer {
+  padding-block: clamp(2.2rem, 4.8vw, 4.5rem);
+}
+
+.concept-rental,
+.concept-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+}
+
+.concept-rental {
+  margin-bottom: 2.15rem;
+  padding: 0.85rem 1.05rem;
+  border: 1px solid var(--concept-line);
+  border-radius: 0.4rem;
+}
+
+.concept-footer-row > div:first-child {
+  max-width: 43rem;
+}
+
+.concept-footer-row > div > p:last-child {
   margin-top: 0.65rem;
-  accent-color: var(--copper);
-  cursor: pointer;
 }
 
-.prospect-slider-scale {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.35rem;
-  color: var(--muted);
-  font-size: 0.72rem;
+.concept-footer-row .concept-actions {
+  margin-top: 0;
 }
 
-.prospect-compare-stack {
-  display: grid;
-  gap: 0.9rem;
-}
-
-.prospect-compare-card {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--parchment);
-  padding: 1rem 1.1rem;
-}
-
-.prospect-compare-card-highlight {
-  border-color: rgba(31, 74, 58, 0.35);
-  background: rgba(31, 74, 58, 0.06);
-}
-
-.prospect-compare-label {
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.prospect-compare-card-highlight .prospect-compare-label {
-  color: var(--pine);
-}
-
-.prospect-compare-amount {
-  margin-top: 0.3rem;
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-weight: 600;
-  line-height: 1.1;
-  color: var(--pitch);
-}
-
-.prospect-compare-sub {
-  margin-top: 0.35rem;
-  color: var(--muted);
-  font-size: 0.78rem;
-  line-height: 1.45;
-}
-
-/* Transparent YSS Pricing + Trailer Bonus Section */
-.prospect-rates-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-}
-
-.prospect-rate-card {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--salt);
-  padding: 1.5rem;
-}
-
-.prospect-rate-card-featured {
-  border-top: 4px solid var(--copper);
-}
-
-.prospect-rate-card h3 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.prospect-rate-price {
-  margin: 0.65rem 0 0.35rem;
-  font-family: var(--font-display);
-  font-size: 2.1rem;
-  font-weight: 600;
-  color: var(--pine);
-  line-height: 1;
-}
-
-.prospect-rate-price span {
-  font-family: var(--font-body);
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.prospect-rate-meta {
-  margin: 0 0 0.85rem;
-  color: var(--copper);
-  font-size: 0.76rem;
-  font-weight: 700;
-}
-
-.prospect-rate-card p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.88rem;
-  line-height: 1.55;
-}
-
-.prospect-trailer-banner {
-  margin-top: 2rem;
-  border: 1px solid rgba(196, 92, 38, 0.32);
-  border-left: 5px solid var(--copper);
-  border-radius: 8px;
-  background: var(--salt);
-  padding: clamp(1.35rem, 3vw, 2rem);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.25rem 2rem;
-}
-
-.prospect-trailer-copy {
-  max-width: 720px;
-}
-
-.prospect-trailer-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  color: var(--copper);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.prospect-trailer-kicker svg {
-  width: 17px;
-  height: 17px;
-}
-
-.prospect-trailer-copy h3 {
-  margin: 0.45rem 0 0.4rem;
-  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
-  font-weight: 600;
-  color: var(--pitch);
-}
-
-.prospect-trailer-copy p {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-.prospect-cta-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.85rem 1.25rem;
-  margin-top: 1.75rem;
-}
-
-@media (max-width: 980px) {
-  .prospect-hero-grid,
-  .prospect-job-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 780px) {
+  .concept-hero,
+  .concept-interactive,
+  .concept-section-heading {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .prospect-rates-grid {
-    grid-template-columns: 1fr;
+  .concept-hero {
+    padding-block: 2.35rem;
+  }
+
+  .concept-photo {
+    aspect-ratio: 4 / 3;
+  }
+
+  .concept-service-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media (max-width: 720px) {
-  .prospect-pillars {
-    grid-template-columns: 1fr;
+@media (max-width: 480px) {
+  .concept-notice > div {
+    align-items: start;
+    flex-direction: column;
+    gap: 0.25rem;
   }
 
-  .prospect-cta-actions .button {
-    width: 100%;
+  .concept-nav-links > a:first-child {
+    display: none;
   }
 
-  .prospect-trailer-banner .button {
-    width: 100%;
+  .concept-nav-links .concept-nav-action {
+    font-size: 0.77rem;
+    padding-inline: 0.45rem;
+  }
+
+  .concept-monogram {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .concept-site h1 {
+    font-size: clamp(2.6rem, 12vw, 3.6rem);
   }
 }

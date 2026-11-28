@@ -46,3 +46,10 @@
 - Corrected canonical URLs on marketing pages and kept route URLs unchanged while scoping analytics to the marketing layout.
 - Hardened the contact, demo, and tool follow-up submission endpoint with field limits and a bounded webhook request.
 - Published a 3 M Trailer Rental case study and clarified the estimate demo’s sample confirmation.
+
+
+## 2026-11-27 — Codex
+
+- Rebuilt the public prospect previews as standalone concepts with a business-name header and trade-specific services, typography, color, and illustrative project imagery.
+- Added service cards that prefill the estimate demo, plus a separate interactive workflow walkthrough for hiring leads. Existing prospect links and token handling are compatible with the new layouts.
+- Kept the marketing navigation and analytics on marketing pages. Personalized concepts retain their preview, contact, and public pricing links.
