@@ -23,3 +23,18 @@
 - Updated n8n workflow `RYD9gLfzQtzQKQDv` (`YSS + 3MTR - Morning Gmail Digest & Local Sync API`, active version `806978f0-6aab-48b4-9be7-d4688630415f`) so morning digest cards include direct `https://yoursitesolution.com/for/[slug]?t=...` interactive preview links alongside `/admin`.
 - Configured local `enc-osint-sniper` (`NEXT_PUBLIC_PREVIEW_BASE_URL="https://yoursitesolution.com"`) to generate public `yoursitesolution.com/for/[slug]?t=...` links in outreach drafts.
 - Verification run on `yoursitesolution-co`: `tsc --noEmit` passed, targeted `eslint` on all new/modified files passed with 0 errors/warnings (note: pre-existing lint issues remain in untouched `components/language-provider.tsx` and `scripts/test-reply-preview.cjs`), and `npm run build` (Next.js 16.2.6) succeeded.
+
+## 2026-11-27 10:55 PM EST — Antigravity
+
+### What it did
+
+- Disconnected the private OSINT lead dashboard from `yoursitesolution.com` by removing the `/admin -> https://yss-ops.vercel.app/` redirect from `next.config.ts`, freeing `/admin` for the public customer-facing admin dashboard showcase.
+
+### Database changes
+
+- None.
+
+### Other relevant changes
+
+- Updated n8n workflow `RYD9gLfzQtzQKQDv` (active version `5ff7f0d4-8068-4dc8-9df9-1d015a387c3a`) so morning digest links no longer point to `https://yoursitesolution.com/admin` and Gmail draft HTML keeps `Live preview:` explicitly labeled.
+- Verification run: `tsc --noEmit`, `eslint next.config.ts`, and `npm run build` (Next.js 16.2.6) passed.
