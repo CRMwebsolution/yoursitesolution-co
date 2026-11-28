@@ -3,3 +3,23 @@
 ## 2026-11-26 — Codex
 
 - Added `/admin` as a shortcut to the private Your Site Solution lead dashboard.
+
+## 2026-11-27 10:29 PM EST — Antigravity
+
+### What it did
+
+- Added stateless OSINT prospect preview route at `/for/[slug]` (`app/for/[slug]/page.tsx`, `app/for/[slug]/for-preview.css`, `components/osint-prospect-preview.tsx`, `lib/osint-preview.ts`) that decodes Base64URL `?t=` tokens in memory with zero cloud database dependency.
+- Built two interactive prospect modes styled in Your Site Solution's brand theme using real `config/site.ts` pricing and policies:
+  - Contractor / permit mode with a 60-second homeowner estimate widget (instant owner + customer email notifications, optional higher-fee SMS upgrade note) and a 3M Trailer Rental (`https://3mtr.com`) driveway-safe dump/utility/car trailer card with same-day pickup depending on availability.
+  - Admin / dispatcher role mode with an interactive `$16`–`$35/hr` loaded payroll comparison against flat project-quoted 24/7 Your Site Solution automations.
+- Added `noindex, nofollow` metadata on `/for/[slug]` and added `/for/` to `disallow` in `app/robots.ts`.
+
+### Database changes
+
+- None.
+
+### Other relevant changes
+
+- Updated n8n workflow `RYD9gLfzQtzQKQDv` (`YSS + 3MTR - Morning Gmail Digest & Local Sync API`, active version `806978f0-6aab-48b4-9be7-d4688630415f`) so morning digest cards include direct `https://yoursitesolution.com/for/[slug]?t=...` interactive preview links alongside `/admin`.
+- Configured local `enc-osint-sniper` (`NEXT_PUBLIC_PREVIEW_BASE_URL="https://yoursitesolution.com"`) to generate public `yoursitesolution.com/for/[slug]?t=...` links in outreach drafts.
+- Verification run on `yoursitesolution-co`: `tsc --noEmit` passed, targeted `eslint` on all new/modified files passed with 0 errors/warnings (note: pre-existing lint issues remain in untouched `components/language-provider.tsx` and `scripts/test-reply-preview.cjs`), and `npm run build` (Next.js 16.2.6) succeeded.

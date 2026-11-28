@@ -1,0 +1,510 @@
+.prospect-ribbon {
+  border-bottom: 1px solid rgba(250, 250, 247, 0.14);
+  background: #16382c;
+  color: #e6dfd3;
+  padding: 0.65rem 0;
+  font-size: 0.78rem;
+}
+
+.prospect-ribbon-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.2rem;
+}
+
+.prospect-ribbon strong {
+  color: var(--salt);
+  font-weight: 700;
+}
+
+.prospect-ribbon-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #e08a5a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.prospect-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--pine);
+  color: var(--salt);
+  padding-block: clamp(3.5rem, 6vw, 5.5rem);
+}
+
+.prospect-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
+  align-items: start;
+  gap: clamp(2.2rem, 5vw, 4.5rem);
+}
+
+.prospect-hero h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5.2vw, 4.4rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+.prospect-hero h1 em {
+  color: #e08a5a;
+  font-style: italic;
+}
+
+.prospect-lede {
+  max-width: 620px;
+  margin: 1.35rem 0 0;
+  color: #d5cfc4;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  line-height: 1.65;
+}
+
+.prospect-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+  margin-top: 2rem;
+}
+
+.prospect-pillar {
+  border: 1px solid rgba(250, 250, 247, 0.14);
+  border-radius: 6px;
+  background: rgba(22, 56, 44, 0.72);
+  padding: 1rem;
+}
+
+.prospect-pillar svg {
+  width: 18px;
+  height: 18px;
+  color: #e08a5a;
+}
+
+.prospect-pillar h2 {
+  margin: 0.6rem 0 0.25rem;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--salt);
+}
+
+.prospect-pillar p {
+  margin: 0;
+  color: #cbc4b8;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.prospect-widget-card {
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--copper);
+  border-radius: 8px;
+  background: var(--salt);
+  color: var(--pitch);
+  padding: clamp(1.35rem, 3vw, 1.85rem);
+  box-shadow: 0 22px 42px rgba(16, 24, 20, 0.24);
+}
+
+.prospect-widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.9rem;
+  margin-bottom: 1.15rem;
+}
+
+.prospect-widget-head span {
+  color: var(--copper);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.prospect-widget-head svg {
+  width: 18px;
+  height: 18px;
+  color: var(--pine);
+}
+
+.prospect-form {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.prospect-field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--pitch);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.prospect-field select,
+.prospect-field input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--input);
+  border-radius: 6px;
+  background: var(--parchment);
+  color: var(--pitch);
+  padding: 0.6rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.prospect-submit {
+  width: 100%;
+  cursor: pointer;
+}
+
+.prospect-widget-note {
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.prospect-demo-result {
+  border: 1px solid rgba(31, 74, 58, 0.25);
+  border-radius: 6px;
+  background: var(--parchment);
+  padding: 1.15rem;
+}
+
+.prospect-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--pine);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.prospect-demo-badge svg {
+  width: 18px;
+  height: 18px;
+  color: var(--pine);
+}
+
+.prospect-demo-result p {
+  margin: 0.65rem 0 0;
+  color: var(--pitch);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.prospect-demo-result .prospect-sms-note {
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.prospect-reset-btn {
+  margin-top: 0.9rem;
+  border: 1px solid var(--pine);
+  border-radius: 5px;
+  background: var(--salt);
+  color: var(--pine);
+  padding: 0.45rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Mode B: Admin / Dispatcher Job Calculator */
+.prospect-job-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 1.75rem;
+  align-items: stretch;
+}
+
+.prospect-panel {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--salt);
+  color: var(--pitch);
+  padding: clamp(1.35rem, 3vw, 2rem);
+}
+
+.prospect-panel-featured {
+  border-top: 4px solid var(--copper);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.prospect-panel-kicker {
+  margin: 0 0 1rem;
+  color: var(--copper);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.prospect-duty-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prospect-duty-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--parchment);
+  padding: 0.9rem 1rem;
+}
+
+.prospect-duty-item svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 0.15rem;
+  color: var(--pine);
+}
+
+.prospect-duty-item strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--pitch);
+}
+
+.prospect-duty-item span {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.prospect-slider-box {
+  margin-top: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--parchment);
+  padding: 1rem;
+}
+
+.prospect-slider-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.prospect-slider-top strong {
+  color: var(--pine);
+  font-size: 1rem;
+}
+
+.prospect-slider-box input[type="range"] {
+  width: 100%;
+  margin-top: 0.65rem;
+  accent-color: var(--copper);
+  cursor: pointer;
+}
+
+.prospect-slider-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.prospect-compare-stack {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.prospect-compare-card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--parchment);
+  padding: 1rem 1.1rem;
+}
+
+.prospect-compare-card-highlight {
+  border-color: rgba(31, 74, 58, 0.35);
+  background: rgba(31, 74, 58, 0.06);
+}
+
+.prospect-compare-label {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.prospect-compare-card-highlight .prospect-compare-label {
+  color: var(--pine);
+}
+
+.prospect-compare-amount {
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--pitch);
+}
+
+.prospect-compare-sub {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+/* Transparent YSS Pricing + Trailer Bonus Section */
+.prospect-rates-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+}
+
+.prospect-rate-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--salt);
+  padding: 1.5rem;
+}
+
+.prospect-rate-card-featured {
+  border-top: 4px solid var(--copper);
+}
+
+.prospect-rate-card h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.prospect-rate-price {
+  margin: 0.65rem 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: 2.1rem;
+  font-weight: 600;
+  color: var(--pine);
+  line-height: 1;
+}
+
+.prospect-rate-price span {
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.prospect-rate-meta {
+  margin: 0 0 0.85rem;
+  color: var(--copper);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.prospect-rate-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.prospect-trailer-banner {
+  margin-top: 2rem;
+  border: 1px solid rgba(196, 92, 38, 0.32);
+  border-left: 5px solid var(--copper);
+  border-radius: 8px;
+  background: var(--salt);
+  padding: clamp(1.35rem, 3vw, 2rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+
+.prospect-trailer-copy {
+  max-width: 720px;
+}
+
+.prospect-trailer-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--copper);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.prospect-trailer-kicker svg {
+  width: 17px;
+  height: 17px;
+}
+
+.prospect-trailer-copy h3 {
+  margin: 0.45rem 0 0.4rem;
+  font-size: clamp(1.25rem, 2.2vw, 1.55rem);
+  font-weight: 600;
+  color: var(--pitch);
+}
+
+.prospect-trailer-copy p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.prospect-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
+  margin-top: 1.75rem;
+}
+
+@media (max-width: 980px) {
+  .prospect-hero-grid,
+  .prospect-job-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .prospect-rates-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .prospect-pillars {
+    grid-template-columns: 1fr;
+  }
+
+  .prospect-cta-actions .button {
+    width: 100%;
+  }
+
+  .prospect-trailer-banner .button {
+    width: 100%;
+  }
+}
