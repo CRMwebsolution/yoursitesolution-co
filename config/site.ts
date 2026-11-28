@@ -44,10 +44,11 @@ export const siteConfig = {
   ],
   projects: [
     {
-      name: "Portfolio project",
-      category: "Coming soon",
-      summary: "A future Your Site Solution project will appear here.",
-      published: false,
+      name: "3 M Trailer Rental",
+      category: "Online booking and rental operations",
+      summary: "An Eastern North Carolina trailer and equipment rental website with live availability, online checkout, and automated rental reminders.",
+      href: "https://3mtrailerrental.com",
+      published: true,
     },
   ] satisfies Project[],
 } as const;

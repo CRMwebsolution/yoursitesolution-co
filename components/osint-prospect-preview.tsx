@@ -264,10 +264,10 @@ export function OsintProspectPreview({ payload }: OsintProspectPreviewProps) {
                 <div className="prospect-demo-result">
                   <div className="prospect-demo-badge">
                     <CheckCircle2 aria-hidden="true" />
-                    Instant Owner + Customer Email Sent!
+                    Sample confirmation
                   </div>
                   <p>
-                    In production, <strong>{payload.n}</strong> immediately
+                    With this workflow set up, <strong>{payload.n}</strong>
                     receives a structured email lead sheet (
                     <strong>{projectType}</strong> &middot;{" "}
                     <strong>{timeline}</strong> &middot;{" "}

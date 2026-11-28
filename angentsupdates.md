@@ -45,3 +45,4 @@
 - Switched prospect previews to 30-day encrypted, display-only links and removed analytics from personalized preview pages. Older links open a generic page with examples and a contact option.
 - Corrected canonical URLs on marketing pages and kept route URLs unchanged while scoping analytics to the marketing layout.
 - Hardened the contact, demo, and tool follow-up submission endpoint with field limits and a bounded webhook request.
+- Published a 3 M Trailer Rental case study and clarified the estimate demo’s sample confirmation.
