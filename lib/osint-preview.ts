@@ -110,7 +110,7 @@ export function getTradeConcept(tradeCategory: string, businessName = ""): Trade
     deck: /\b(?:decks?|decking|porches)\b/.test(name),
     service: /\b(?:hvac|heating and air|heating & air|plumbing|electrical|electric)\b/.test(name),
   };
-  const genericCategory = !trade || /^(?:general[_ -]building|construction|building|contractor|unknown|other)$/.test(trade);
+  const genericCategory = !trade || /^(?:general(?:[_ -]building)?|remodel[_ -]addition|renovation|construction|building|contractor|unknown|other)$/.test(trade);
 
   if (/marine|dock|bulkhead|seawall|waterfront/.test(trade) || (genericCategory && clearlyNamedTrade.marine)) return marine;
   if (trade.includes("roof") || (genericCategory && clearlyNamedTrade.roof)) return roofing;
