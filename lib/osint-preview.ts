@@ -101,16 +101,24 @@ const building: TradeConcept = {
   ],
 };
 
-export function getTradeConcept(tradeCategory: string): TradeConcept {
+export function getTradeConcept(tradeCategory: string, businessName = ""): TradeConcept {
   const trade = tradeCategory.toLowerCase();
+  const name = businessName.toLowerCase();
+  const clearlyNamedTrade = {
+    marine: /\b(?:marine (?:construction|contractors?|services?)|docks?|bulkheads?|seawalls?)\b/.test(name),
+    roof: /\broofing\b/.test(name),
+    deck: /\b(?:decks?|decking|porches)\b/.test(name),
+    service: /\b(?:hvac|heating and air|heating & air|plumbing|electrical|electric)\b/.test(name),
+  };
+  const genericCategory = !trade || /^(?:general[_ -]building|construction|building|contractor|unknown|other)$/.test(trade);
 
-  if (/marine|dock|bulkhead|seawall|waterfront/.test(trade)) return marine;
-  if (trade.includes("roof")) return roofing;
-  if (/deck|porch/.test(trade)) return deck;
+  if (/marine|dock|bulkhead|seawall|waterfront/.test(trade) || (genericCategory && clearlyNamedTrade.marine)) return marine;
+  if (trade.includes("roof") || (genericCategory && clearlyNamedTrade.roof)) return roofing;
+  if (/deck|porch/.test(trade) || (genericCategory && clearlyNamedTrade.deck)) return deck;
 
-  if (/hvac|plumb|electr/.test(trade)) {
-    const sector = trade.includes("hvac") ? "Heating and cooling"
-      : trade.includes("plumb") ? "Plumbing" : "Electrical";
+  if (/hvac|plumb|electr/.test(trade) || (genericCategory && clearlyNamedTrade.service)) {
+    const sector = /hvac|heating/.test(trade) || (genericCategory && /hvac|heating/.test(name)) ? "Heating and cooling"
+      : trade.includes("plumb") || (genericCategory && name.includes("plumb")) ? "Plumbing" : "Electrical";
     return {
       theme: "service",
       sector,

@@ -53,3 +53,4 @@
 - Rebuilt the public prospect previews as standalone concepts with a business-name header and trade-specific services, typography, color, and illustrative project imagery.
 - Added service cards that prefill the estimate demo, plus a separate interactive workflow walkthrough for hiring leads. Existing prospect links and token handling are compatible with the new layouts.
 - Kept the marketing navigation and analytics on marketing pages. Personalized concepts retain their preview, contact, and public pricing links.
+- Matched clearly named trades when a lead has a generic trade category, and used a generic business label for unnamed leads.

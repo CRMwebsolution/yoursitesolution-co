@@ -80,7 +80,7 @@ function BuildFooter({ automation, showTrailer }: { automation: boolean; showTra
 }
 
 function EstimateConcept({ payload }: Props) {
-  const concept = getTradeConcept(payload.tr);
+  const concept = getTradeConcept(payload.tr, payload.n);
   const [service, setService] = useState(concept.services[0].title);
   const [location, setLocation] = useState(payload.c);
   const [timing, setTiming] = useState(estimateTimelines[1]);
@@ -294,6 +294,10 @@ function WorkflowConcept({ payload }: Props) {
 }
 
 export function OsintProspectPreview({ payload }: Props) {
-  if (payload.tr === "service_admin" || payload.jt) return <WorkflowConcept payload={payload} />;
-  return <EstimateConcept payload={payload} />;
+  const rawName = payload.n.replace(/\s+\(Active Permit Site\)$/i, '').trim();
+  const name = /^(?:Permit Site|Hiring Employer)\s*:/i.test(rawName) ? "Your business" : rawName || "Your business";
+  const displayPayload = name === payload.n ? payload : { ...payload, n: name };
+
+  if (payload.tr === "service_admin" || payload.jt) return <WorkflowConcept payload={displayPayload} />;
+  return <EstimateConcept payload={displayPayload} />;
 }
