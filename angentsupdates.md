@@ -177,3 +177,23 @@
   - Live browser verification on `/pricing` and `/contact#lead-form`: confirmed `$1,125` (Pay in full), `$135` (Monthly), and `$405` (Quarterly) upfront figures across Step 5, sidebar, and compact `/contact` summary card.
   - Live n8n `get_workflow_details` check: confirmed version `6b44faed-0134-49e7-8f01-3b6026c3b54c` is active and published.
 - **Deployment / Git status**: Pushed to branch `feat/website-pricing-configurator` (not pushed or merged to `main`).
+
+
+## 2026-12-24 11:56 AM EST — Antigravity
+
+### What it did
+
+- Merged completed branch `feat/website-pricing-configurator` (`28099d2`, `7b0434b`, `3bfa13b`) into `main` using a standard merge commit (`Merge branch 'feat/website-pricing-configurator' into main`), bringing the full v2.2 interactive `/pricing` Website Configurator, `/free-demo` & `/contact` round-trip integration, server-recalculated `/api/lead` `website_estimate` payload (including `due_upfront*` fields), and upfront-due UI clarifications onto `main`.
+
+### Database changes
+
+- None.
+
+### Other relevant changes
+
+- **Verification on `main` prior to push**:
+  - `node scripts/test-website-configurator.mjs`: passed all 24 v2.2 checks.
+  - `node scripts/test-reply-preview.cjs`: passed all 145 existing checks.
+  - `npm run build` (Next.js 16.2.6 + TypeScript): exited `0` (36/36 static pages generated).
+- **Related live automation**: n8n workflow `ewZDI3diwjEVr2aR` (**Your Site Solution - Contact Research and Replies**, active version `6b44faed-0134-49e7-8f01-3b6026c3b54c`) is already published live and matches the v2.2 + `due_upfront*` payload contract.
+- **Deployment / Git status**: Pushed `main` to `origin/main` per explicit request (`push to main`). If Vercel automatic production deployment is connected to `main`, it will trigger automatically from this push; no separate manual production deploy was run.
