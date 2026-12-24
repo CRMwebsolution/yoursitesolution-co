@@ -1,14 +1,32 @@
 /**
  * Centralized, authoritative pricing and catalog configuration for the
- * Your Site Solution Website Configurator.
+ * Your Site Solution Website Configurator (Reference v2.2).
  *
  * Edit prices, descriptions, real-world scenarios, dependencies, category
  * recommendations, recurring fees, visibility, and sort order here without
  * modifying any UI components or server validation logic.
  *
- * Architecture note: Shared types (ConfiguratorCatalogBase, CalculatorFeature,
- * PaymentPlanConfig) are intentionally generic so a future automation quote
- * calculator can follow this same configuration + engine pattern.
+ * Implementation rules (v2.2):
+ * - Standard contact form is included, tailored to the website category, with
+ *   ordinary service, quote, and estimate fields and standard submission confirmation.
+ * - `photoUpload` is the single optional contact-form attachment add-on: $50 once;
+ *   requires the contact form.
+ * - A few fixed photos and ordinary external links are included. Updateable gallery:
+ *   $50 plus editable dashboard.
+ * - Reviews are paid features only: `googleReviews` $100 (external provider charges
+ *   separate) and `independentReviews` $150 plus editable dashboard. No free review feed.
+ * - New signup/email marketing systems are not free: `marketing` is $200 plus required
+ *   dashboard; `campaigns` is optional additional functionality; linking to an existing
+ *   external signup page is ordinary linking included with the website.
+ * - `analytics` is a $10/month add-on including creation and tracking of campaign links
+ *   with no build charge.
+ * - Basic dashboard $25/month; advanced $35/month. Highest required tier only, plus
+ *   separate recurring add-ons.
+ * - Base required `admin` build component is $150 and counted once; auto-added
+ *   prerequisites keep their actual price visible in the estimate.
+ *
+ * Architecture note: Shared types are intentionally modular so a future automation
+ * quote calculator can follow this same configuration + engine pattern.
  */
 
 export type CalculatorDomain = "website" | "automation";
@@ -72,7 +90,7 @@ export interface CalculatorFeature {
   name: string;
   /**
    * One-time build price in USD:
-   * - `0` = included at no additional build cost
+   * - `0` = no extra one-time build charge (included or covered by dashboard/monthly fee)
    * - positive number = one-time build add-on price
    * - `null` = requires a personalized custom quote (excluded from numeric total)
    */
@@ -85,6 +103,8 @@ export interface CalculatorFeature {
   customQuote?: boolean;
   /** Prerequisite feature IDs automatically added and never double-charged. */
   deps?: readonly string[];
+  /** True when selecting this feature requires the standard contact form to stay enabled. */
+  requiresContactForm?: boolean;
   /** Minimum editable dashboard tier required by this feature. */
   dashboard?: DashboardTier;
   /** One-sentence real-world scenario explaining how a customer uses this feature. */
@@ -151,7 +171,7 @@ export interface WebsiteConfiguratorConfig {
     }
   >;
   carePlan: RecurringServiceOption;
-  /** Feature ID synced between Step 3 (Integrations) and Step 4 (Website management). */
+  /** Feature ID synced between Step 3 (Features) and Step 4 (Website management). */
   analyticsFeatureId: string;
   paymentPlan: PaymentPlanConfig;
   /** Feature IDs appended to every category's initial recommended list (deduplicated). */
@@ -166,7 +186,7 @@ export const EXACT_HOSTING_NOTICE =
 
 export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
   calculatorId: "website",
-  version: "2.0",
+  version: "2.2",
   storageKey: "YSS.websiteEstimate.v2",
   routes: {
     pricing: "/pricing",
@@ -204,32 +224,32 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
     max: 30,
     label: "Extra pages",
     description:
-      "Add pages beyond your selected package for separate service details, location pages, or other content.",
+      "Add pages beyond your selected package for separate service details, information or other content.",
   },
   contactFormIncluded: {
     label: "Include my standard contact form — free",
     scenario:
-      "Visitors can send contact requests, service requests, or estimate requests without calling.",
-    note: "Ordinary contact-form fields, service request fields, and estimate request fields are included with every website at no extra charge.",
+      "Customers can send contact details and ordinary service or estimate request fields without calling; optional photo attachments are a separate feature.",
+    note: "Tailored to your website category with ordinary contact, service request, and estimate request fields plus standard submission confirmation.",
   },
   standardInclusions: [
     "Custom design, mobile-ready layout, basic search optimization, and standard hosting",
     "Domain setup, two revision rounds, and 30 days of post-launch support",
-    "A few photographs you supply for the website",
-    "Standard contact form with ordinary contact, service request, and estimate request fields",
+    "A few supplied photos and ordinary external links, including social media or an existing external signup page",
+    "Standard contact form tailored to your business with ordinary service, quote, and estimate request fields and submission confirmation",
   ],
   dashboardTiers: {
     basic: {
       label: "Basic editable dashboard",
       monthlyPrice: 25,
       description:
-        "Log in to manage website content, listings, and photos through your own dashboard.",
+        "Log in to manage website content and photos through your own dashboard.",
     },
     advanced: {
       label: "Advanced editable dashboard",
       monthlyPrice: 35,
       description:
-        "Manage more involved features such as member accounts, uploads, campaigns, or business records. Includes everything in the basic dashboard with no duplicate monthly fee.",
+        "Manage more involved features such as member accounts, uploads, or business records. Includes everything in the basic dashboard with no duplicate monthly fee.",
     },
   },
   carePlan: {
@@ -249,7 +269,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
     explanation:
       "Scheduled build payments cost 20% more than paying upfront and end after twelve months. Ongoing services continue separately, when applicable.",
   },
-  essentialRecommendedFeatureIds: ["admin", "subscribers"],
+  essentialRecommendedFeatureIds: ["admin", "analytics"],
   featureGroupOrder: [
     "Content & management",
     "Bookings & customer tools",
@@ -265,14 +285,14 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       icon: "wrench",
       description: "Plumbers, contractors, repair shops and lawn care",
       recommendedFeatureIds: [
-        "contactPhotoUploads",
         "nativeBooking",
         "payments",
         "gallery",
-        "reviews",
+        "photoUpload",
+        "googleReviews",
+        "independentReviews",
         "serviceArea",
         "jobTracking",
-        "emailReplies",
         "existingIntegration",
       ],
       visible: true,
@@ -311,7 +331,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "results",
         "gallery",
         "payments",
-        "emailMarketing",
+        "marketing",
         "social",
       ],
       visible: true,
@@ -329,8 +349,9 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "pickupShipping",
         "gallery",
         "payments",
-        "emailMarketing",
-        "reviews",
+        "marketing",
+        "googleReviews",
+        "independentReviews",
       ],
       visible: true,
       sortOrder: 40,
@@ -346,7 +367,8 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "availability",
         "nativeBooking",
         "reservation",
-        "reviews",
+        "googleReviews",
+        "independentReviews",
         "payments",
         "social",
       ],
@@ -385,7 +407,8 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "faq",
         "documentsDownload",
         "social",
-        "reviews",
+        "googleReviews",
+        "independentReviews",
         "donation",
         "offers",
       ],
@@ -402,7 +425,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "articles",
         "videos",
         "members",
-        "contactPhotoUploads",
+        "photoUpload",
         "payments",
         "existingIntegration",
         "customFeature",
@@ -419,7 +442,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       price: 150,
       dashboard: "basic",
       scenario:
-        "Log in to change your business hours, contact details, photos and website content without calling me.",
+        "Log in to change business hours, contact details and ordinary page content without calling me.",
       group: "Content & management",
       visible: true,
       sortOrder: 10,
@@ -517,15 +540,28 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       sortOrder: 90,
     },
     {
-      id: "reviews",
-      name: "Customer reviews display",
-      price: 0,
+      id: "googleReviews",
+      name: "Updated Google reviews",
+      price: 100,
       scenario:
-        "Show real customer feedback you provide so visitors can learn about other people's experiences.",
-      note: "Live review feeds may require a separate integration or paid service.",
+        "Display recent Google reviews on your website through a supported third-party review feed.",
+      note: "Any required third-party subscription is separate.",
       group: "Content & management",
       visible: true,
       sortOrder: 100,
+    },
+    {
+      id: "independentReviews",
+      name: "Independent customer reviews",
+      price: 150,
+      deps: ["admin"],
+      dashboard: "basic",
+      scenario:
+        "Customers submit reviews directly on your website, and you can moderate and publish them from your dashboard.",
+      note: "Requires an editable dashboard and database.",
+      group: "Content & management",
+      visible: true,
+      sortOrder: 110,
     },
     {
       id: "serviceArea",
@@ -535,20 +571,21 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Show customers which towns you serve so they can tell whether you cover their location.",
       group: "Content & management",
       visible: true,
-      sortOrder: 110,
+      sortOrder: 120,
     },
 
     // Bookings & customer tools
     {
-      id: "contactPhotoUploads",
+      id: "photoUpload",
       name: "Photo uploads on contact forms",
       price: 50,
+      requiresContactForm: true,
       scenario:
-        "A customer can attach photos of a leak, project space, or repair issue right inside your contact or service request form.",
-      note: "Standard contact, service request, and estimate request fields are already included at no charge; this adds photo attachments with no monthly fee.",
+        "A customer attaches a picture of a leaking pipe or damaged item when submitting your contact form.",
+      note: "The contact form itself is already included.",
       group: "Bookings & customer tools",
       visible: true,
-      sortOrder: 120,
+      sortOrder: 130,
     },
     {
       id: "nativeBooking",
@@ -556,10 +593,10 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       price: 0,
       scenario:
         "Let a customer schedule through the booking system you already pay for, when it provides a supported link or widget.",
-      note: "Native links or widgets only; custom synchronization is separate.",
+      note: "Native links or widgets only, subject to the existing software plan; custom synchronization is separately quoted.",
       group: "Bookings & customer tools",
       visible: true,
-      sortOrder: 130,
+      sortOrder: 140,
     },
     {
       id: "availability",
@@ -571,7 +608,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "A renter can check which dates an item or room is available before contacting you.",
       group: "Bookings & customer tools",
       visible: true,
-      sortOrder: 140,
+      sortOrder: 150,
     },
     {
       id: "reservation",
@@ -585,7 +622,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       note: "Booking rules and conflict handling require a personalized quote.",
       group: "Bookings & customer tools",
       visible: true,
-      sortOrder: 150,
+      sortOrder: 160,
     },
     {
       id: "payments",
@@ -593,10 +630,10 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       price: 200,
       scenario:
         "Let a customer pay a deposit or straightforward service charge using your own payment account.",
-      note: "Payment processing fees apply; complex billing is quoted separately.",
+      note: "Payment processing fees apply; this is for a separate general-purpose checkout, not the checkout already included in paid memberships.",
       group: "Bookings & customer tools",
       visible: true,
-      sortOrder: 160,
+      sortOrder: 170,
     },
     {
       id: "documents",
@@ -608,7 +645,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "A renter can securely upload a required document for your review before pickup.",
       group: "Bookings & customer tools",
       visible: true,
-      sortOrder: 170,
+      sortOrder: 180,
     },
     {
       id: "agreements",
@@ -622,7 +659,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       note: "Quoted after reviewing the agreement and signing requirements.",
       group: "Bookings & customer tools",
       visible: true,
-      sortOrder: 180,
+      sortOrder: 190,
     },
     {
       id: "donation",
@@ -633,29 +670,19 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       note: "Requires an existing supported donation page.",
       group: "Bookings & customer tools",
       visible: true,
-      sortOrder: 190,
+      sortOrder: 200,
     },
 
     // Membership & email
     {
       id: "members",
-      name: "Free member accounts",
+      name: "Free-to-join member accounts",
       price: 150,
       deps: ["admin"],
       dashboard: "advanced",
       scenario:
-        "A visitor signs up for free and logs in to access articles, videos or offers you reserve for members.",
-      group: "Membership & email",
-      visible: true,
-      sortOrder: 200,
-    },
-    {
-      id: "subscribers",
-      name: "Email subscriber signup",
-      price: 0,
-      scenario:
-        "A visitor can choose to join your email list to hear about future deals and updates.",
-      note: "Sending promotional campaigns may require an email marketing service.",
+        "A visitor signs up at no cost to them and logs in to access articles, videos or offers you reserve for members.",
+      note: "Free for visitors to join; the membership system has a one-time build cost.",
       group: "Membership & email",
       visible: true,
       sortOrder: 210,
@@ -664,26 +691,14 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       id: "marketing",
       name: "Email marketing integration",
       price: 200,
-      deps: ["subscribers", "admin"],
+      deps: ["admin"],
       dashboard: "advanced",
       scenario:
-        "Connect your subscriber list to an email service so you can send seasonal deals and announcements.",
-      note: "Provider charges may apply as your list grows.",
+        "Let visitors opt in to your mailing list and connect those subscribers to a supported email service for deals and announcements.",
+      note: "Includes integrating signup with a supported email service; provider charges may apply as your list grows. A simple link to an existing external signup page is included with the website.",
       group: "Membership & email",
       visible: true,
       sortOrder: 220,
-    },
-    {
-      id: "emailMarketing",
-      name: "Use existing email marketing software",
-      price: 0,
-      deps: ["subscribers"],
-      scenario:
-        "Connect a supported signup form or existing mailing-list link without replacing your current email provider.",
-      note: "A custom integration or automated transfer may require a quote.",
-      group: "Membership & email",
-      visible: true,
-      sortOrder: 230,
     },
     {
       id: "campaigns",
@@ -696,7 +711,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       note: "Delivery and list-size costs may apply.",
       group: "Membership & email",
       visible: true,
-      sortOrder: 240,
+      sortOrder: 230,
     },
     {
       id: "paidMembers",
@@ -709,7 +724,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       note: "Uses your own payment account; processing fees apply.",
       group: "Membership & email",
       visible: true,
-      sortOrder: 250,
+      sortOrder: 240,
     },
     {
       id: "tiers",
@@ -721,7 +736,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Offer free members basic access while paying members receive exclusive videos or discounts.",
       group: "Membership & email",
       visible: true,
-      sortOrder: 260,
+      sortOrder: 250,
     },
     {
       id: "subscriptionReporting",
@@ -733,7 +748,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "See active subscriptions, cancellations and revenue while members manage their billing details.",
       group: "Membership & email",
       visible: true,
-      sortOrder: 270,
+      sortOrder: 260,
     },
 
     // Business operations
@@ -747,7 +762,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Add a new trailer to your rental fleet with pictures, specifications and rates.",
       group: "Business operations",
       visible: true,
-      sortOrder: 280,
+      sortOrder: 270,
     },
     {
       id: "roomListings",
@@ -759,7 +774,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Update room types, amenities, images and advertised rates when your accommodations change.",
       group: "Business operations",
       visible: true,
-      sortOrder: 290,
+      sortOrder: 280,
     },
     {
       id: "productCatalog",
@@ -771,7 +786,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Add products, images, descriptions and prices as you get new items in stock.",
       group: "Business operations",
       visible: true,
-      sortOrder: 300,
+      sortOrder: 290,
     },
     {
       id: "inventory",
@@ -785,7 +800,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       note: "Quoted based on the inventory rules and integrations.",
       group: "Business operations",
       visible: true,
-      sortOrder: 310,
+      sortOrder: 300,
     },
     {
       id: "cart",
@@ -799,7 +814,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       note: "Small custom stores only; checkout, tax and order requirements need review.",
       group: "Business operations",
       visible: true,
-      sortOrder: 320,
+      sortOrder: 310,
     },
     {
       id: "pickupShipping",
@@ -812,7 +827,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "At checkout, a customer chooses local pickup or an available shipping option.",
       group: "Business operations",
       visible: true,
-      sortOrder: 330,
+      sortOrder: 320,
     },
     {
       id: "jobTracking",
@@ -825,7 +840,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "See which service jobs are scheduled, in progress or complete from one screen.",
       group: "Business operations",
       visible: true,
-      sortOrder: 340,
+      sortOrder: 330,
     },
     {
       id: "customerHistory",
@@ -838,7 +853,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Pull up a returning customer's record to see previous work, notes and associated documents.",
       group: "Business operations",
       visible: true,
-      sortOrder: 350,
+      sortOrder: 340,
     },
     {
       id: "staff",
@@ -851,7 +866,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Allow employees to manage their assigned jobs while keeping business settings restricted to you.",
       group: "Business operations",
       visible: true,
-      sortOrder: 360,
+      sortOrder: 350,
     },
 
     // Events
@@ -865,7 +880,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Add an upcoming race or community event and update its date or location when needed.",
       group: "Events",
       visible: true,
-      sortOrder: 370,
+      sortOrder: 360,
     },
     {
       id: "registrations",
@@ -877,20 +892,20 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Participants can register for an upcoming event and you can view the registration list.",
       group: "Events",
       visible: true,
-      sortOrder: 380,
+      sortOrder: 370,
     },
     {
       id: "tickets",
-      name: "Online ticket checkout",
+      name: "Online ticket sales",
       price: null,
       customQuote: true,
       deps: ["registrations"],
       dashboard: "advanced",
       scenario:
-        "Offer admission tickets online and track how many attendees are registered for each event.",
+        "Sell admission tickets online and track how many attendees are registered for each event.",
       group: "Events",
       visible: true,
-      sortOrder: 390,
+      sortOrder: 380,
     },
     {
       id: "participant",
@@ -903,7 +918,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Organize registered competitors into classes or groups and update entry information.",
       group: "Events",
       visible: true,
-      sortOrder: 400,
+      sortOrder: 390,
     },
     {
       id: "results",
@@ -916,21 +931,10 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Publish competition results and standings so participants can see where they placed.",
       group: "Events",
       visible: true,
-      sortOrder: 410,
+      sortOrder: 400,
     },
 
     // Integrations
-    {
-      id: "emailReplies",
-      name: "Automatic form confirmation emails",
-      price: 100,
-      scenario:
-        "Send a customer a confirmation after they submit a contact or service request so they know you received it.",
-      note: "Email service limits or charges may apply.",
-      group: "Integrations",
-      visible: true,
-      sortOrder: 420,
-    },
     {
       id: "reminders",
       name: "Automatic appointment reminders",
@@ -943,19 +947,19 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       note: "Quoted after confirming scheduling system and notification method.",
       group: "Integrations",
       visible: true,
-      sortOrder: 430,
+      sortOrder: 410,
     },
     {
       id: "analytics",
-      name: "Analytics and campaign tracking",
+      name: "Website analytics & campaign tracking",
       price: 0,
       monthlyPrice: 10,
       scenario:
-        "Track how visitors find your website, which pages they view, and how your campaigns perform.",
-      note: "Optional ongoing service ($10/month); custom reporting or paid third-party platforms are separate.",
+        "Create tracked campaign links for flyers, QR codes, social posts or ads and see which ones bring visitors to your website.",
+      note: "Includes creating and tracking campaign links.",
       group: "Integrations",
       visible: true,
-      sortOrder: 440,
+      sortOrder: 420,
     },
     {
       id: "existingIntegration",
@@ -964,11 +968,11 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
       priceRange: [300, 750],
       customQuote: true,
       scenario:
-        "Connect a service or project request to your dispatch software or another system you already use, if it supports the connection.",
+        "Connect a service request to your dispatch software or another system you already use, if it supports the connection.",
       note: "Subject to software access, subscription and confirmed integration capabilities.",
       group: "Integrations",
       visible: true,
-      sortOrder: 450,
+      sortOrder: 430,
     },
     {
       id: "customFeature",
@@ -979,7 +983,7 @@ export const WEBSITE_CONFIGURATOR_CONFIG: WebsiteConfiguratorConfig = {
         "Describe the feature you have in mind and I'll work out what would be needed to build it.",
       group: "Integrations",
       visible: true,
-      sortOrder: 460,
+      sortOrder: 440,
     },
   ],
 };

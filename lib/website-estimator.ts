@@ -75,7 +75,7 @@ export interface WebsiteEstimateFeatureItem {
   id: string;
   name: string;
   build_price: number | null;
-  monthly_price: number;
+  ongoing_monthly: number;
   requires_quote: boolean;
   price_range: readonly [number, number] | null;
   auto_added: boolean;
@@ -85,7 +85,7 @@ export interface WebsiteEstimatePrerequisiteItem {
   id: string;
   name: string;
   build_price: number | null;
-  monthly_price: number;
+  ongoing_monthly: number;
 }
 
 export interface WebsiteEstimatePayload {
@@ -106,6 +106,7 @@ export interface WebsiteEstimatePayload {
   selected_features: WebsiteEstimateFeatureItem[];
   dashboard_level: DashboardTier | null;
   dashboard_monthly: number;
+  feature_monthly: number;
   optional_care_plan: boolean;
   care_plan_monthly: number;
   analytics_tracking: boolean;
@@ -316,6 +317,8 @@ export function calculateWebsiteEstimate(
 
   const { explicitIds, resolvedIds, autoAddedIds, features } =
     resolveSelectedFeatures(input.selectedFeatureIds);
+  const requiresContactForm = features.some((feature) => feature.requiresContactForm);
+  const contactForm = requiresContactForm ? true : input.contactForm !== false;
 
   const basePrice = sizeConfig.price;
   const additionalPagesPrice =
@@ -405,7 +408,7 @@ export function calculateWebsiteEstimate(
     basePrice,
     extraPages,
     additionalPagesPrice,
-    contactForm: input.contactForm !== false,
+    contactForm,
     explicitFeatureIds: explicitIds,
     resolvedFeatureIds: features.map((feature) => feature.id),
     autoAddedFeatureIds: autoAddedIds,
@@ -469,19 +472,20 @@ export function buildWebsiteEstimatePayload(
         id: feature.id,
         name: feature.name,
         build_price: isCustomQuoteFeature(feature) ? null : feature.price,
-        monthly_price: feature.monthlyPrice ?? 0,
+        ongoing_monthly: feature.monthlyPrice ?? 0,
       })),
     selected_features: calc.features.map((feature) => ({
       id: feature.id,
       name: feature.name,
       build_price: isCustomQuoteFeature(feature) ? null : feature.price,
-      monthly_price: feature.monthlyPrice ?? 0,
+      ongoing_monthly: feature.monthlyPrice ?? 0,
       requires_quote: isCustomQuoteFeature(feature),
       price_range: feature.priceRange ?? null,
       auto_added: !explicitSet.has(feature.id),
     })),
     dashboard_level: calc.dashboardLevel,
     dashboard_monthly: calc.dashboardMonthly,
+    feature_monthly: calc.featureRecurringMonthly,
     optional_care_plan: calc.carePlan,
     care_plan_monthly: calc.carePlanMonthly,
     analytics_tracking: calc.analyticsTracking,
@@ -538,12 +542,16 @@ export function formatEstimatePlainText(
       let priceText: string;
       if (isCustomQuoteFeature(feature)) {
         priceText = feature.priceRange
-          ? `Custom quote (est. allowance ${formatCurrency(feature.priceRange[0])}–${formatCurrency(feature.priceRange[1])}, excluded from total)`
+          ? `Custom quote (${formatCurrency(feature.priceRange[0])}–${formatCurrency(feature.priceRange[1])} review, excluded from total)`
           : "Custom quote (excluded from total)";
-      } else if ((feature.monthlyPrice ?? 0) > 0 && (feature.price ?? 0) === 0) {
+      } else if ((feature.price ?? 0) === 0 && (feature.monthlyPrice ?? 0) > 0) {
         priceText = `${formatCurrency(feature.monthlyPrice ?? 0)}/month`;
+      } else if ((feature.price ?? 0) === 0 && feature.deps?.includes("admin")) {
+        priceText = "Included with dashboard";
       } else if ((feature.price ?? 0) === 0) {
         priceText = "Included";
+      } else if ((feature.monthlyPrice ?? 0) > 0) {
+        priceText = `+${formatCurrency(feature.price ?? 0)} + ${formatCurrency(feature.monthlyPrice ?? 0)}/month`;
       } else {
         priceText = `+${formatCurrency(feature.price ?? 0)}`;
       }

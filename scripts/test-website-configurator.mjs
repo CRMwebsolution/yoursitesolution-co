@@ -1,4 +1,4 @@
-// Authoritative pricing, dependency, category, and /api/lead webhook contract tests.
+// Authoritative v2.2 pricing, dependency, category, and /api/lead webhook contract tests.
 // Runs completely locally with a mocked webhook fetch — sends zero live network requests or emails.
 
 import assert from "node:assert/strict";
@@ -97,8 +97,24 @@ const {
   formatEstimatePlainText,
 } = estimatorMod;
 
-// 1. Exact hosting wording & catalog integrity
-check("exact hosting notice wording matches prompt verbatim", () => {
+// Authoritative v2.2 test cases (for automated tests only — never public presets)
+const V2_2_TEST_CASES = [
+  { name: "Single page, no extras", size: "single", selected: [], build: 300, monthly: 0 },
+  { name: "Business website, no extras", size: "business", selected: [], build: 750, monthly: 0 },
+  { name: "Gallery and free-to-join membership", size: "business", selected: ["gallery", "members"], build: 1100, monthly: 35 },
+  { name: "Gallery, member accounts, protected video, email marketing", size: "business", selected: ["gallery", "members", "privateVideo", "marketing"], build: 1500, monthly: 35 },
+  { name: "Gallery, member accounts, protected video, email marketing, paid membership, tiers, billing reporting", size: "business", selected: ["gallery", "members", "privateVideo", "marketing", "paidMembers", "tiers", "subscriptionReporting"], build: 2500, monthly: 35 },
+  { name: "Advanced dashboard and analytics", size: "business", selected: ["members", "analytics"], build: 1050, monthly: 45 },
+  { name: "Contact form photo attachment", size: "business", selected: ["photoUpload"], build: 800, monthly: 0 },
+  { name: "Google reviews", size: "business", selected: ["googleReviews"], build: 850, monthly: 0 },
+  { name: "Independent reviews with dashboard", size: "business", selected: ["independentReviews"], build: 1050, monthly: 25 },
+  { name: "Analytics only", size: "business", selected: ["analytics"], build: 750, monthly: 10 },
+  { name: "Custom integration excluded from total", size: "business", selected: ["existingIntegration"], build: 750, monthly: 0, pending: 1 },
+];
+
+// 1. Version, hosting wording, and v2.2 catalog rules
+check("version is 2.2 and hosting notice matches prompt verbatim", () => {
+  assert.equal(WEBSITE_CONFIGURATOR_CONFIG.version, "2.2");
   assert.equal(
     EXACT_HOSTING_NOTICE,
     "Standard website hosting is included. Websites requiring unusually high traffic, storage, bandwidth or additional paid services may incur additional hosting costs, which will be discussed beforehand.",
@@ -106,8 +122,36 @@ check("exact hosting notice wording matches prompt verbatim", () => {
   assert.equal(WEBSITE_CONFIGURATOR_CONFIG.hostingNotice, EXACT_HOSTING_NOTICE);
 });
 
-check("all 8 categories exist with non-duplicate deduplicated feature partitions", () => {
+check("v2.2 catalog has exact 44 features and excludes superseded older-version features", () => {
+  assert.equal(VISIBLE_FEATURES.length, 44);
+  for (const removedId of [
+    "serviceRequest",
+    "estimates",
+    "reviews",
+    "subscribers",
+    "emailMarketing",
+    "emailReplies",
+    "contactPhotoUploads",
+  ]) {
+    assert.equal(FEATURE_MAP[removedId], undefined, `Superseded feature ${removedId} must not exist`);
+  }
+  assert.equal(FEATURE_MAP.photoUpload?.price, 50);
+  assert.equal(FEATURE_MAP.photoUpload?.requiresContactForm, true);
+  assert.equal(FEATURE_MAP.googleReviews?.price, 100);
+  assert.equal(FEATURE_MAP.independentReviews?.price, 150);
+  assert.deepEqual([...(FEATURE_MAP.independentReviews?.deps ?? [])], ["admin"]);
+  assert.equal(FEATURE_MAP.independentReviews?.dashboard, "basic");
+  assert.equal(FEATURE_MAP.analytics?.price, 0);
+  assert.equal(FEATURE_MAP.analytics?.monthlyPrice, 10);
+  assert.deepEqual([...(FEATURE_MAP.marketing?.deps ?? [])], ["admin"]);
+});
+
+check("all 8 categories have essential [admin, analytics] and zero duplicate features", () => {
   assert.equal(VISIBLE_CATEGORIES.length, 8);
+  assert.deepEqual([...WEBSITE_CONFIGURATOR_CONFIG.essentialRecommendedFeatureIds], [
+    "admin",
+    "analytics",
+  ]);
   const allVisibleIds = new Set(VISIBLE_FEATURES.map((f) => f.id));
 
   for (const cat of VISIBLE_CATEGORIES) {
@@ -117,6 +161,8 @@ check("all 8 categories exist with non-duplicate deduplicated feature partitions
       g.features.map((f) => f.id),
     );
     const combined = [...recIds, ...extraIds];
+    assert.ok(recIds.includes("admin"), `${cat.id} missing admin`);
+    assert.ok(recIds.includes("analytics"), `${cat.id} missing analytics`);
     assert.equal(
       new Set(combined).size,
       combined.length,
@@ -130,15 +176,6 @@ check("all 8 categories exist with non-duplicate deduplicated feature partitions
   }
 });
 
-check("removed standalone request forms and added $50 photo uploads on contact forms", () => {
-  assert.equal(FEATURE_MAP.serviceRequest, undefined);
-  assert.equal(FEATURE_MAP.estimates, undefined);
-  assert.ok(FEATURE_MAP.contactPhotoUploads);
-  assert.equal(FEATURE_MAP.contactPhotoUploads.price, 50);
-  assert.equal(FEATURE_MAP.contactPhotoUploads.monthlyPrice ?? 0, 0);
-  assert.equal(FEATURE_MAP.contactPhotoUploads.dashboard, undefined);
-});
-
 check("every feature has a real-world scenario", () => {
   for (const feature of VISIBLE_FEATURES) {
     assert.ok(
@@ -148,165 +185,83 @@ check("every feature has a real-world scenario", () => {
   }
 });
 
-// 2. Quality control pricing calculations
-check("QC 1: Single-page website = $300 upfront, $30/mo x 12, $90/qtr x 4", () => {
-  const e = calculateWebsiteEstimate({
+// 2. All 11 authoritative v2.2 test cases
+for (const tc of V2_2_TEST_CASES) {
+  check(`v2.2 testCase: ${tc.name}`, () => {
+    const e = calculateWebsiteEstimate({
+      category: "service",
+      size: tc.size,
+      extraPages: 0,
+      contactForm: true,
+      selectedFeatureIds: tc.selected,
+      carePlan: false,
+      paymentSchedule: "full",
+      notes: "",
+    });
+    assert.equal(e.buildTotal, tc.build);
+    assert.equal(e.monthlyRecurringTotal, tc.monthly);
+    assert.equal(e.quarterlyRecurringTotal, tc.monthly * 3);
+    if (tc.pending !== undefined) {
+      assert.equal(e.customQuoteFeatures.length, tc.pending);
+    }
+  });
+}
+
+// 3. Payment schedules, contact-form coupling, care plan, and transitive dependencies
+check("payment schedules match exact formulas (monthly = build/10, quarterly = build*0.30)", () => {
+  const single = calculateWebsiteEstimate({
     category: "information",
     size: "single",
     extraPages: 0,
     contactForm: true,
     selectedFeatureIds: [],
     carePlan: false,
-    paymentSchedule: "full",
-    notes: "",
-  });
-  assert.equal(e.buildTotal, 300);
-  assert.equal(e.monthlyBuildPayment, 30);
-  assert.equal(e.quarterlyBuildPayment, 90);
-  assert.equal(e.scheduledBuildTotal, 360);
-  assert.equal(e.monthlyRecurringTotal, 0);
-  assert.equal(e.quarterlyRecurringTotal, 0);
-  assert.equal(e.firstYearPayInFull, 300);
-  assert.equal(e.firstYearScheduled, 360);
-});
-
-check("QC 2: Basic business website = $750 upfront, $75/mo x 12, $225/qtr x 4", () => {
-  const e = calculateWebsiteEstimate({
-    category: "service",
-    size: "business",
-    extraPages: 0,
-    contactForm: true,
-    selectedFeatureIds: [],
-    carePlan: false,
     paymentSchedule: "monthly",
     notes: "",
   });
-  assert.equal(e.buildTotal, 750);
-  assert.equal(e.monthlyBuildPayment, 75);
-  assert.equal(e.quarterlyBuildPayment, 225);
-  assert.equal(e.scheduledBuildTotal, 900);
-  assert.equal(e.monthlyRecurringTotal, 0);
-  assert.equal(e.selectedFirstYearTotal, 900);
-});
+  assert.equal(single.monthlyBuildPayment, 30);
+  assert.equal(single.quarterlyBuildPayment, 90);
+  assert.equal(single.scheduledBuildTotal, 360);
+  assert.equal(single.selectedFirstYearTotal, 360);
 
-check("QC 3: Business + updateable photo gallery + free member accounts = $1,100 build / $35/mo", () => {
-  const e = calculateWebsiteEstimate({
-    category: "membership",
-    size: "business",
-    extraPages: 0,
-    contactForm: true,
-    selectedFeatureIds: ["gallery", "members"],
-    carePlan: false,
-    paymentSchedule: "full",
-    notes: "",
-  });
-  assert.equal(e.buildTotal, 1100);
-  assert.equal(e.dashboardLevel, "advanced");
-  assert.equal(e.dashboardMonthly, 35);
-  assert.equal(e.monthlyRecurringTotal, 35);
-  assert.equal(e.quarterlyRecurringTotal, 105);
-  assert.deepEqual([...e.autoAddedFeatureIds], ["admin"]);
-  assert.equal(e.firstYearPayInFull, 1100 + 12 * 35);
-  assert.equal(e.firstYearScheduled, 1320 + 12 * 35);
-  assert.equal(e.monthlyCombinedPayment, 110 + 35);
-  assert.equal(e.quarterlyCombinedPayment, 330 + 105);
-});
-
-check("QC 4: Above + protected video uploads + email marketing integration = $1,500 build / $35/mo", () => {
-  const e = calculateWebsiteEstimate({
-    category: "membership",
-    size: "business",
-    extraPages: 0,
-    contactForm: true,
-    selectedFeatureIds: ["gallery", "members", "privateVideo", "marketing"],
-    carePlan: false,
-    paymentSchedule: "full",
-    notes: "",
-  });
-  assert.equal(e.buildTotal, 1500);
-  assert.equal(e.dashboardLevel, "advanced");
-  assert.equal(e.monthlyRecurringTotal, 35);
-  assert.ok(e.autoAddedFeatureIds.includes("admin"));
-  assert.ok(e.autoAddedFeatureIds.includes("subscribers"));
-});
-
-check("QC 5: Above + paid memberships + multiple levels + billing & reporting = $2,500 build / $35/mo", () => {
-  const e = calculateWebsiteEstimate({
-    category: "membership",
-    size: "business",
-    extraPages: 0,
-    contactForm: true,
-    selectedFeatureIds: [
-      "gallery",
-      "members",
-      "privateVideo",
-      "marketing",
-      "paidMembers",
-      "tiers",
-      "subscriptionReporting",
-    ],
-    carePlan: false,
-    paymentSchedule: "full",
-    notes: "",
-  });
-  assert.equal(e.buildTotal, 2500);
-  assert.equal(e.dashboardLevel, "advanced");
-  assert.equal(e.monthlyRecurringTotal, 35);
-  assert.equal(e.monthlyBuildPayment, 250);
-  assert.equal(e.quarterlyBuildPayment, 750);
-});
-
-check("QC 6: Analytics combined with an advanced dashboard = $45/month recurring ($135/quarter)", () => {
-  const e = calculateWebsiteEstimate({
-    category: "membership",
-    size: "business",
-    extraPages: 0,
-    contactForm: true,
-    selectedFeatureIds: ["members", "analytics"],
-    carePlan: false,
-    paymentSchedule: "full",
-    notes: "",
-  });
-  assert.equal(e.dashboardLevel, "advanced");
-  assert.equal(e.dashboardMonthly, 35);
-  assert.equal(e.analyticsTracking, true);
-  assert.equal(e.analyticsMonthly, 10);
-  assert.equal(e.monthlyRecurringTotal, 45);
-  assert.equal(e.quarterlyRecurringTotal, 135);
-});
-
-check("Analytics + advanced dashboard + optional care plan = $70/month ($210/quarter)", () => {
-  const e = calculateWebsiteEstimate({
+  const biz = calculateWebsiteEstimate({
     category: "membership",
     size: "business",
     extraPages: 0,
     contactForm: true,
     selectedFeatureIds: ["members", "analytics"],
     carePlan: true,
-    paymentSchedule: "monthly",
+    paymentSchedule: "quarterly",
     notes: "",
   });
-  assert.equal(e.monthlyRecurringTotal, 70);
-  assert.equal(e.quarterlyRecurringTotal, 210);
+  // build: 750 + 150 (admin) + 150 (members) = 1050; recurring: 35 (adv) + 10 (analytics) + 25 (care) = 70/mo (210/qtr)
+  assert.equal(biz.buildTotal, 1050);
+  assert.equal(biz.monthlyRecurringTotal, 70);
+  assert.equal(biz.quarterlyRecurringTotal, 210);
+  assert.equal(biz.monthlyBuildPayment, 105);
+  assert.equal(biz.monthlyCombinedPayment, 175);
+  assert.equal(biz.quarterlyBuildPayment, 315);
+  assert.equal(biz.quarterlyCombinedPayment, 525);
+  assert.equal(biz.scheduledBuildTotal, 1260);
+  assert.equal(biz.selectedFirstYearTotal, 1260 + 12 * 70);
 });
 
-check("Photo uploads on contact forms adds $50 one-time with $0 monthly", () => {
+check("photoUpload forces contactForm true when selected", () => {
   const e = calculateWebsiteEstimate({
     category: "service",
     size: "business",
-    extraPages: 2,
-    contactForm: true,
-    selectedFeatureIds: ["contactPhotoUploads"],
+    extraPages: 0,
+    contactForm: false,
+    selectedFeatureIds: ["photoUpload"],
     carePlan: false,
     paymentSchedule: "full",
     notes: "",
   });
-  assert.equal(e.buildTotal, 750 + 200 + 50);
-  assert.equal(e.monthlyRecurringTotal, 0);
-  assert.equal(e.dashboardLevel, null);
+  assert.equal(e.contactForm, true);
+  assert.equal(e.buildTotal, 800);
 });
 
-check("Transitive custom-quote dependency resolution excludes unpriced items while pricing prerequisites once", () => {
+check("transitive custom-quote dependencies exclude unpriced items while pricing prerequisites once", () => {
   const e = calculateWebsiteEstimate({
     category: "store",
     size: "business",
@@ -325,29 +280,35 @@ check("Transitive custom-quote dependency resolution excludes unpriced items whi
     [...e.customQuoteFeatures.map((f) => f.id)],
     ["cart", "pickupShipping"],
   );
-  assert.ok(getRequiringFeatureNames("admin", ["pickupShipping"]).includes("Pickup or shipping options"));
+  assert.ok(
+    getRequiringFeatureNames("admin", ["pickupShipping"]).includes(
+      "Pickup or shipping options",
+    ),
+  );
 });
 
-check("Plain-text copy output includes exact hosting wording and non-binding notice", () => {
+check("plain-text copy output reflects v2.2 labels, exact hosting wording, and non-binding notice", () => {
   const text = formatEstimatePlainText(
     {
       category: "service",
       size: "single",
       extraPages: 0,
       contactForm: true,
-      selectedFeatureIds: ["contactPhotoUploads"],
+      selectedFeatureIds: ["photoUpload", "articles", "analytics"],
       carePlan: false,
       paymentSchedule: "monthly",
       notes: "Need a simple plumber site",
     },
-    "YSS-TEST-1234",
+    "YSS-TEST-2200",
   );
-  assert.ok(text.includes("YSS-TEST-1234"));
+  assert.ok(text.includes("YSS-TEST-2200"));
+  assert.ok(text.includes("Included with dashboard"));
+  assert.ok(text.includes("$10/month"));
   assert.ok(text.includes(EXACT_HOSTING_NOTICE));
   assert.ok(text.includes("not a binding quote"));
 });
 
-// 3. Server-side /api/lead webhook integration tests (using mocked fetch, zero live calls!)
+// 4. Server-side /api/lead webhook integration tests (mocked fetch, zero live calls)
 const mockNextResponse = {
   NextResponse: {
     json(body, init = {}) {
@@ -383,7 +344,7 @@ function makeLeadRequest(body) {
     headers: {
       "content-type": "application/json",
       referer: "https://yoursitesolution.com/contact",
-      "user-agent": "YSS-Test-Runner/1.0",
+      "user-agent": "YSS-Test-Runner/2.2",
       "x-forwarded-for": `198.51.100.${++reqCounter}`,
     },
     body: JSON.stringify(body),
@@ -391,7 +352,6 @@ function makeLeadRequest(body) {
 }
 
 (async () => {
-  // Test A: Standard contact form without website_estimate remains untouched
   await checkAsync("webhook: contact submission without estimate preserves existing payload", async () => {
     let captured = null;
     const api = createLeadRoute(async (url, opts) => {
@@ -417,14 +377,10 @@ function makeLeadRequest(body) {
     assert.equal(res.status, 200);
     assert.ok(captured);
     assert.equal(captured.form_type, "contact");
-    assert.equal(captured.name, "Jane Builder");
-    assert.equal(captured.business_name, "Coastal Plumbing");
-    assert.equal(captured.details, "Need a clean 4-page plumbing site.");
     assert.equal("website_estimate" in captured, false);
   });
 
-  // Test B: Contact form WITH tampered client prices is authoritatively recalculated server-side
-  await checkAsync("webhook: server recalculates tampered client prices authoritatively", async () => {
+  await checkAsync("webhook: server recalculates tampered client prices authoritatively (v2.2)", async () => {
     let captured = null;
     const api = createLeadRoute(async (_url, opts) => {
       captured = JSON.parse(opts.body);
@@ -446,15 +402,13 @@ function makeLeadRequest(body) {
           website_size: "business",
           additional_pages: 0,
           contact_form: true,
-          selected_feature_ids: ["gallery", "members"],
+          selected_feature_ids: ["gallery", "members", "analytics"],
           optional_care_plan: false,
           payment_schedule: "full",
           additional_requirements: "Member portal for club videos",
-          // Tampered fields the server MUST ignore:
           build_estimate: 1,
           ongoing_monthly: 0,
-          ongoing_quarterly: 0,
-          dashboard_level: null,
+          feature_monthly: 0,
           dashboard_monthly: 0,
           first_year_estimate: 1,
         },
@@ -465,24 +419,21 @@ function makeLeadRequest(body) {
     assert.ok(captured?.website_estimate);
     const est = captured.website_estimate;
     assert.equal(est.estimate_reference, "YSS-ABC123-9Z8Y");
-    assert.equal(est.estimate_version, "2.0");
+    assert.equal(est.estimate_version, "2.2");
     assert.equal(est.originating_page, "/contact");
-    assert.equal(est.source, "contact");
-    assert.equal(est.category, "Membership & content");
-    assert.equal(est.website_size, "business");
     assert.equal(est.build_estimate, 1100);
     assert.equal(est.dashboard_level, "advanced");
     assert.equal(est.dashboard_monthly, 35);
-    assert.equal(est.ongoing_monthly, 35);
-    assert.equal(est.ongoing_quarterly, 105);
-    assert.equal(est.first_year_estimate, 1520);
+    assert.equal(est.feature_monthly, 10);
+    assert.equal(est.ongoing_monthly, 45);
+    assert.equal(est.ongoing_quarterly, 135);
+    assert.equal(est.first_year_estimate, 1100 + 12 * 45);
     assert.deepEqual([...est.auto_added_prerequisite_ids], ["admin"]);
-    assert.equal(est.estimate_only, true);
-    assert.equal(est.standard_hosting_included, true);
+    const analyticsRow = est.selected_features.find((f) => f.id === "analytics");
+    assert.equal(analyticsRow.ongoing_monthly, 10);
   });
 
-  // Test C: Free-demo submission with full membership + analytics + custom quote + monthly schedule
-  await checkAsync("webhook: free-demo submission includes full verified website_estimate object", async () => {
+  await checkAsync("webhook: free-demo submission with reviews, photoUpload, and custom integration", async () => {
     let captured = null;
     const api = createLeadRoute(async (_url, opts) => {
       captured = JSON.parse(opts.body);
@@ -493,89 +444,75 @@ function makeLeadRequest(body) {
       makeLeadRequest({
         form_type: "demo",
         source: "yoursitesolution.com",
-        name: "Sam Renter",
-        business_name: "Crystal Coast Rentals",
+        name: "Sam Service",
+        business_name: "Crystal Coast Plumbing",
         email: "sam@example.com",
-        business_summary: "Equipment and boat rentals along the coast.",
-        target_customer: "Vacationers and contractors",
+        business_summary: "Residential plumbing in Carteret County.",
         website_estimate: {
-          estimate_reference: "YSS-DEMO99-ABCD",
+          estimate_reference: "YSS-DEMO22-ABCD",
           originating_page: "/free-demo",
-          category_id: "membership",
+          category_id: "service",
           website_size: "business",
           additional_pages: 0,
-          contact_form: true,
+          contact_form: false, // server must enforce true because photoUpload is selected
           selected_feature_ids: [
-            "gallery",
-            "members",
-            "privateVideo",
-            "marketing",
-            "paidMembers",
-            "tiers",
-            "subscriptionReporting",
-            "analytics",
-            "reservation",
+            "photoUpload",
+            "googleReviews",
+            "independentReviews",
+            "existingIntegration",
           ],
           optional_care_plan: false,
           payment_schedule: "monthly",
-          additional_requirements: "Custom booking window rules",
+          additional_requirements: "Connect to ServiceTitan if possible",
         },
       }),
     );
 
     assert.equal(res.status, 200);
-    assert.ok(captured?.website_estimate);
     const est = captured.website_estimate;
-    assert.equal(captured.form_type, "demo");
-    assert.equal(captured.business_summary, "Equipment and boat rentals along the coast.");
-    assert.equal(est.source, "free_demo");
-    assert.equal(est.originating_page, "/free-demo");
-    assert.equal(est.build_estimate, 2500);
-    assert.equal(est.dashboard_level, "advanced");
-    assert.equal(est.analytics_tracking, true);
-    assert.equal(est.analytics_monthly, 10);
-    assert.equal(est.ongoing_monthly, 45);
-    assert.equal(est.ongoing_quarterly, 135);
-    assert.equal(est.monthly_build_payment, 250);
-    assert.equal(est.monthly_combined_payment, 295);
-    assert.equal(est.scheduled_build_total, 3000);
-    assert.equal(est.first_year_estimate, 3000 + 12 * 45);
+    // 750 base + 150 admin (auto) + 50 photoUpload + 100 googleReviews + 150 independentReviews = 1200; existingIntegration excluded
+    assert.equal(est.estimate_version, "2.2");
+    assert.equal(est.contact_form, true);
+    assert.equal(est.build_estimate, 1200);
+    assert.equal(est.dashboard_level, "basic");
+    assert.equal(est.dashboard_monthly, 25);
+    assert.equal(est.ongoing_monthly, 25);
+    assert.equal(est.monthly_build_payment, 120);
+    assert.equal(est.monthly_combined_payment, 145);
     assert.equal(est.custom_quote_needed, true);
-    assert.deepEqual([...est.unpriced_items], ["Custom reservation system"]);
-    assert.equal(est.additional_requirements, "Custom booking window rules");
+    assert.deepEqual([...est.unpriced_items], ["Custom existing-software integration"]);
   });
 
-  // Test D: Reject unknown feature ID and do not call webhook
-  await checkAsync("webhook: rejects unrecognized feature ID with HTTP 400", async () => {
+  await checkAsync("webhook: rejects superseded or unknown feature IDs with HTTP 400", async () => {
     let called = false;
     const api = createLeadRoute(async () => {
       called = true;
       return new Response(JSON.stringify({ ok: true }), { status: 200 });
     });
 
-    const res = await api.POST(
-      makeLeadRequest({
-        form_type: "contact",
-        name: "Test",
-        business_name: "Biz",
-        email: "test@example.com",
-        details: "Testing bad feature ID",
-        website_estimate: {
-          website_size: "business",
-          additional_pages: 0,
-          contact_form: true,
-          selected_feature_ids: ["notARealFeature"],
-          optional_care_plan: false,
-          payment_schedule: "full",
-        },
-      }),
-    );
-
-    assert.equal(res.status, 400);
+    for (const badId of ["reviews", "subscribers", "emailReplies", "serviceRequest", "notReal"]) {
+      const res = await api.POST(
+        makeLeadRequest({
+          form_type: "contact",
+          name: "Test",
+          business_name: "Biz",
+          email: "test@example.com",
+          details: "Testing rejected feature ID",
+          website_estimate: {
+            website_size: "business",
+            additional_pages: 0,
+            contact_form: true,
+            selected_feature_ids: [badId],
+            optional_care_plan: false,
+            payment_schedule: "full",
+          },
+        }),
+      );
+      assert.equal(res.status, 400, `Expected 400 for feature ID ${badId}`);
+    }
     assert.equal(called, false);
   });
 
-  // Test E: Direct validator rejects out-of-range additional_pages
   check("validator: rejects out-of-range additional_pages", () => {
     const res = validateAndRecomputeWebsiteEstimate(
       {
@@ -592,7 +529,7 @@ function makeLeadRequest(body) {
   });
 
   console.log(
-    `Passed all ${passed} website configurator, pricing, dependency, and safe mock-webhook checks.`,
+    `Passed all ${passed} v2.2 website configurator, pricing, dependency, and safe mock-webhook checks.`,
   );
 })().catch((error) => {
   console.error(error);

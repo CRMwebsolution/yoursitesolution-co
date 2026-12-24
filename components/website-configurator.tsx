@@ -109,7 +109,7 @@ function getFeaturePriceDisplay(feature: CalculatorFeature): {
   if (isCustomQuoteFeature(feature)) {
     if (feature.priceRange) {
       return {
-        label: `${formatCurrency(feature.priceRange[0])}–${formatCurrency(feature.priceRange[1])}*`,
+        label: `${formatCurrency(feature.priceRange[0])}–${formatCurrency(feature.priceRange[1])} (review)`,
         isCustom: true,
       };
     }
@@ -118,16 +118,19 @@ function getFeaturePriceDisplay(feature: CalculatorFeature): {
   const buildPrice = feature.price ?? 0;
   const monthlyPrice = feature.monthlyPrice ?? 0;
   if (buildPrice === 0 && monthlyPrice > 0) {
-    return { label: `+${formatCurrency(monthlyPrice)}/mo`, isCustom: false };
+    return { label: `${formatCurrency(monthlyPrice)}/mo`, isCustom: false };
   }
   if (buildPrice > 0 && monthlyPrice > 0) {
     return {
-      label: `+${formatCurrency(buildPrice)} · +${formatCurrency(monthlyPrice)}/mo`,
+      label: `+${formatCurrency(buildPrice)} + ${formatCurrency(monthlyPrice)}/mo`,
       isCustom: false,
     };
   }
   if (buildPrice === 0) {
-    return { label: "Included", isCustom: false };
+    return {
+      label: feature.deps?.includes("admin") ? "With dashboard" : "Included",
+      isCustom: false,
+    };
   }
   return { label: `+${formatCurrency(buildPrice)}`, isCustom: false };
 }
@@ -240,6 +243,11 @@ export function WebsiteConfigurator() {
     commitState((current) => ({
       ...current,
       contactForm: checked,
+      selectedFeatureIds: checked
+        ? current.selectedFeatureIds
+        : current.selectedFeatureIds.filter(
+            (id) => !FEATURE_MAP[id]?.requiresContactForm,
+          ),
     }));
   }
 
@@ -247,10 +255,14 @@ export function WebsiteConfigurator() {
     commitState((current) => {
       const currentSelected = current.selectedFeatureIds;
       if (checked) {
-        if (currentSelected.includes(featureId)) return current;
+        const nextSelected = currentSelected.includes(featureId)
+          ? currentSelected
+          : [...currentSelected, featureId];
+        const needsContact = Boolean(FEATURE_MAP[featureId]?.requiresContactForm);
         return {
           ...current,
-          selectedFeatureIds: [...currentSelected, featureId],
+          selectedFeatureIds: nextSelected,
+          contactForm: needsContact ? true : current.contactForm,
         };
       }
       const requiredBy = getRequiringFeatureNames(featureId, currentSelected);
@@ -371,9 +383,6 @@ export function WebsiteConfigurator() {
     return estimate.resolvedFeatureIds.filter((id) => !recommendedIds.has(id)).length;
   }, [estimate.resolvedFeatureIds, featurePartition.recommended]);
 
-  const photoUploadSelectedWithoutContact =
-    !state.contactForm && resolvedSet.has("contactPhotoUploads");
-
   function renderFeatureRow(feature: CalculatorFeature) {
     const isChecked = resolvedSet.has(feature.id);
     const requiringNames = getRequiringFeatureNames(
@@ -410,8 +419,9 @@ export function WebsiteConfigurator() {
           ) : null}
           {isRequired ? (
             <span className="cfg-feature-prereq">
-              Included automatically because {requiringNames.join(" and ")}{" "}
-              {requiringNames.length === 1 ? "requires" : "require"} it.
+              Automatically added because {requiringNames.join(" and ")}{" "}
+              {requiringNames.length === 1 ? "requires" : "require"} it. Any
+              listed charge is included in your total.
             </span>
           ) : null}
         </span>
@@ -699,25 +709,8 @@ export function WebsiteConfigurator() {
                   Recommended features for{" "}
                   <strong>{selectedCategoryName.toLowerCase()}</strong>. Select
                   only what you need — shared prerequisites are added
-                  automatically and never charged twice.
+                  automatically and counted once.
                 </p>
-
-                {photoUploadSelectedWithoutContact ? (
-                  <div className="cfg-info-banner">
-                    <Info aria-hidden="true" />
-                    <div>
-                      You selected photo uploads on contact forms, but unchecked
-                      the free contact form in Step 2.{" "}
-                      <button
-                        type="button"
-                        className="cfg-inline-link"
-                        onClick={() => handleToggleContactForm(true)}
-                      >
-                        Re-enable standard contact form (free)
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
 
                 <div className="cfg-group-heading">
                   <h3>Recommended for {selectedCategoryName.toLowerCase()}</h3>
@@ -1254,17 +1247,17 @@ export function WebsiteConfigurator() {
             </div>
           ) : null}
 
+          {estimate.recurringFeatures.map((feature) => (
+            <div key={feature.id} className="cfg-sum-row">
+              <span>{feature.name}</span>
+              <b>{formatCurrency(feature.monthlyPrice ?? 0)}/mo</b>
+            </div>
+          ))}
+
           {estimate.carePlan ? (
             <div className="cfg-sum-row">
               <span>Optional website care plan</span>
               <b>{formatCurrency(estimate.carePlanMonthly)}/mo</b>
-            </div>
-          ) : null}
-
-          {estimate.analyticsTracking ? (
-            <div className="cfg-sum-row">
-              <span>Analytics &amp; campaign tracking</span>
-              <b>{formatCurrency(estimate.analyticsMonthly)}/mo</b>
             </div>
           ) : null}
 

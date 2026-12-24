@@ -99,3 +99,40 @@
   - `npm run build` (Next.js 16.2.6) and `npx tsc --noEmit`: both passed with exit code 0.
   - End-to-end live browser QA against production server (`next start`) wired to a local mock webhook receiver (`127.0.0.1:3106`, zero live emails/webhooks sent): verified all 5 configurator steps, all QC calculations, Copy/Start over, full `/free-demo` <-> `/pricing?return=demo` round-trip with preserved fields + verified `website_estimate` payload capture, full `/contact` <-> `/pricing?return=contact` round-trip with preserved fields + Remove estimate + clean non-estimate payload capture, and 375px mobile responsiveness with zero document horizontal overflow.
 - **Deployment / Git status**: Pushed to branch `feat/website-pricing-configurator` (not pushed or merged to `main`).
+
+
+## 2026-12-24 10:45 AM EST — Antigravity
+
+### What it did
+
+- Aligned the Website Configurator configuration, estimator engine, client storage, UI, and test suite to the authoritative `YSS_Website_Configurator_v2_2.html` reference (`estimate_version: "2.2"`):
+  - Updated `config/website-configurator.ts` to match all 8 categories and all 44 features from v2.2 with 0 structural diffs:
+    - Removed superseded features (`reviews`, `subscribers`, `emailMarketing`, `emailReplies`, and older `contactPhotoUploads` ID).
+    - Renamed contact-form photo uploads to `photoUpload` (`$50` one-time, `requiresContactForm: true`).
+    - Replaced free reviews with paid review options only: `googleReviews` (`$100`, third-party subscription separate) and `independentReviews` (`$150` + `admin` basic dashboard).
+    - Updated `members` to `"Free-to-join member accounts"`, `marketing` (`$200`, `deps: ["admin"]`, `dashboard: "advanced"`), `analytics` (`"Website analytics & campaign tracking"`, `$0` build, `$10/month` including campaign link creation and tracking), `tickets` (`"Online ticket sales"`), and updated category recommendations plus essential recommended IDs `["admin", "analytics"]`.
+  - Updated `lib/website-estimator.ts` and `lib/website-estimate-storage.ts` to enforce `photoUpload` ↔ `contactForm` coupling both client-side and server-side, expose `feature_monthly` and per-feature `ongoing_monthly` in the `website_estimate` webhook payload, and format `"Included with dashboard"` / `"(review)"` labels in copied plain-text estimates.
+  - Updated `components/website-configurator.tsx` so selecting `photoUpload` automatically enables the free contact form, unchecking the contact form automatically removes `photoUpload`, dashboard-bundled `$0` features (`articles`, `offers`) display `"With dashboard"`, custom-range features display `"$300–$750 (review)"`, auto-added prerequisites explicitly state that any listed charge is included in the total, and the running estimate sidebar dynamically lists all selected recurring-fee features.
+  - Updated `scripts/test-website-configurator.mjs` with all 11 authoritative v2.2 test cases plus v2.2 catalog, coupling, and mocked `/api/lead` webhook assertions (24 checks total; test cases remain strictly test-only and are never exposed as public presets).
+
+### Database changes
+
+- None.
+
+### Other relevant changes
+
+- **Modified files**:
+  - `config/website-configurator.ts`
+  - `lib/website-estimator.ts`
+  - `lib/website-estimate-storage.ts`
+  - `components/website-configurator.tsx`
+  - `scripts/test-website-configurator.mjs`
+- **Webhook contract additions (v2.2)**: `website_estimate.estimate_version` is now `"2.2"`, top-level `feature_monthly` reports the sum of feature-level monthly add-ons (e.g. `10` for `analytics`), and each `selected_features[]` / `auto_added_prerequisites[]` item uses `ongoing_monthly`. Server-side validation rejects superseded feature IDs (`reviews`, `subscribers`, `emailReplies`, `serviceRequest`, etc.) with HTTP `400` and enforces `contact_form: true` whenever `photoUpload` is selected.
+- **Verification results**:
+  - Verified 0 structural diffs between `YSS_Website_Configurator_v2_2.html` `CONFIG` and `config/website-configurator.ts` across version, all 8 categories, and all 44 features.
+  - `node scripts/test-website-configurator.mjs`: passed all 24 v2.2 checks (including all 11 authoritative `testCases`, payment schedules, `photoUpload` contact-form coupling, and mocked `/api/lead` payloads).
+  - `node scripts/test-reply-preview.cjs`: passed all 145 existing checks.
+  - Targeted `eslint` on all touched files: 0 errors, 0 warnings.
+  - `npm run build` (Next.js 16.2.6) and `npx tsc --noEmit`: both exited `0`.
+  - Live browser QA against local production server (`next start`) wired to a temporary local mock webhook (`127.0.0.1:3108`, zero live communications): verified all v2.2 catalog items, 44 unique features (0 duplicates), absence of removed features, `photoUpload` ↔ contact-form coupling, `googleReviews` (`$850` / `$0/mo`), `independentReviews` (`$1,050` / `$25/mo`), `independentReviews` + `analytics` (`$1,050` / `$35/mo` / `$105/qtr`), `/contact` ↔ `/pricing?return=contact` round-trip with server-verified v2.2 payload capture, and 375px mobile step-bar fit with zero horizontal overflow.
+- **Deployment / Git status**: Pushed to branch `feat/website-pricing-configurator` (not pushed or merged to `main`).

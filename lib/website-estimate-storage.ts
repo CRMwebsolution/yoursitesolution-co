@@ -1,4 +1,5 @@
 import {
+  FEATURE_MAP,
   WEBSITE_CONFIGURATOR_CONFIG,
   type PaymentScheduleId,
   type WebsiteCategoryId,
@@ -106,13 +107,6 @@ function sanitizeStoredState(raw: unknown): StoredConfiguratorState | null {
   const category = isValidCategoryId(record.category) ? record.category : null;
   const size: WebsiteSizeId = record.size === "single" ? "single" : "business";
   const extraPages = clampExtraPages(record.extraPages);
-  const contactForm =
-    typeof record.contactForm === "boolean"
-      ? record.contactForm
-      : typeof record.contact === "boolean"
-        ? record.contact
-        : true;
-
   const rawSelected = Array.isArray(record.selectedFeatureIds)
     ? record.selectedFeatureIds
     : Array.isArray(record.selected)
@@ -121,6 +115,16 @@ function sanitizeStoredState(raw: unknown): StoredConfiguratorState | null {
   const selectedFeatureIds = [
     ...new Set(rawSelected.filter((id): id is string => isValidFeatureId(id))),
   ];
+  const requiresContact = selectedFeatureIds.some(
+    (id) => Boolean(FEATURE_MAP[id]?.requiresContactForm),
+  );
+  const contactForm = requiresContact
+    ? true
+    : typeof record.contactForm === "boolean"
+      ? record.contactForm
+      : typeof record.contact === "boolean"
+        ? record.contact
+        : true;
 
   const showMoreFeatures = Boolean(record.showMoreFeatures ?? record.more);
   const carePlan = Boolean(record.carePlan ?? record.care);
