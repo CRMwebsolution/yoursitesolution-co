@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Mail, MapPin, MessageSquareText, Timer } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Mail, MapPin, MessageSquareText, Timer } from "lucide-react";
 import { LeadForm } from "@/components/lead-form";
 import { PageHero } from "@/components/page-hero";
 import { siteConfig } from "@/config/site";
@@ -40,6 +41,12 @@ export default function ContactPage() {
               <div><dt><Timer aria-hidden="true" />Response</dt><dd>Within 12 hours</dd></div>
               <div><dt><MapPin aria-hidden="true" />Based in</dt><dd>Newport, NC</dd></div>
             </dl>
+            <div className="page-estimate-callout">
+              <Link href="/pricing?return=contact">
+                Already know what you want? See the estimated price here.
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </div>
           </div>
           <LeadForm />
         </div>
