@@ -55,3 +55,47 @@
 - Kept the marketing navigation and analytics on marketing pages. Personalized concepts retain their preview, contact, and public pricing links.
 - Matched clearly named trades when a lead has a generic trade category, and used a generic business label for unnamed leads.
 - Applied the trade-name fallback to broad remodel and addition permit classifications.
+
+
+## 2026-12-24 8:33 AM EST — Antigravity
+
+### What it did
+
+- Replaced the static `/pricing` page with a five-step interactive Website Configurator rebuilt natively in Next.js App Router, TypeScript, and Your Site Solution's brand design system (`--pine`, `--copper`, `--parchment`, `--salt`, Source Serif 4 / Source Sans 3):
+  - Created centralized, typed pricing configuration in `config/website-configurator.ts` containing all 8 categories, 46 features (removing standalone service/estimate request form add-ons per owner clarification and adding `contactPhotoUploads` — "Photo uploads on contact forms" at `$50` one-time / `$0/month`), base sizes (`$300` single-page, `$750` 3–5 page business), additional pages (`$100` each), recurring services (Basic dashboard `$25/mo`, Advanced dashboard `$35/mo`, Optional website care plan `$25/mo`, Analytics and campaign tracking `$10/mo`), recursive dependencies, custom-quote flags, payment-plan multiplier (`1.2`), visibility, and sort order. Types are structured so a future automation quote calculator can share the same configuration pattern.
+  - Created isomorphic pricing, dependency resolution, plain-text summary, and server-side validation engine in `lib/website-estimator.ts`. Shared prerequisites are auto-added once without double-charging; highest required dashboard tier wins (never stacking basic + advanced); custom-quoted items (`price: null`) are explicitly excluded from numeric totals; payment plans calculate Pay in full (`100%`), Monthly (`build / 10` × 12 months + monthly ongoing), and Quarterly (`build * 0.30` × 4 quarters + quarterly ongoing).
+  - Created SSR-safe `useSyncExternalStore` client persistence in `lib/website-estimate-storage.ts` storing configurator progress/estimates under `YSS.websiteEstimate.v2` (`localStorage`, mirrored to `sessionStorage` on handoff) and preserving `/free-demo` and `/contact` form drafts across round-trips.
+  - Built `components/website-configurator.tsx`, `app/(marketing)/pricing/pricing-configurator.css`, and updated `app/(marketing)/pricing/page.tsx` with running estimated price sidebar, sticky mobile estimate bar, category-recommended features + expandable `"Don't see what you like? Click here for more features"` (deduplicated), one-sentence scenarios on every feature, exact hosting wording, non-binding estimate notice, unique `YSS-...` reference, Copy estimate, Print estimate (`@media print`), Edit selections, and inline Start over confirmation.
+  - Integrated `/free-demo` (`app/(marketing)/free-demo/page.tsx`) and `/contact` (`app/(marketing)/contact/page.tsx`) with `"Already know what you want? See the estimated price here."` linking to `/pricing?return=demo` and `/pricing?return=contact`, and upgraded `components/lead-form.tsx` + `components/lead-estimate.css` to preserve entered form fields across navigation and render a compact configured website summary card with Edit and Remove actions while keeping both forms fully usable without the configurator.
+  - Updated `app/api/lead/route.ts` to validate incoming `website_estimate` selections on `"contact"` and `"demo"` submissions, authoritatively recalculate all prices/dependencies/recurring fees/totals on the server from `config/website-configurator.ts` (ignoring client-supplied dollar values), and append the verified `website_estimate` object onto the existing `N8N_LEAD_WEBHOOK` payload without removing or changing any existing fields.
+  - Added automated verification suite `scripts/test-website-configurator.mjs`.
+
+### Database changes
+
+- None.
+
+### Other relevant changes
+
+- **Modified files**:
+  - `app/(marketing)/pricing/page.tsx`
+  - `app/(marketing)/free-demo/page.tsx`
+  - `app/(marketing)/contact/page.tsx`
+  - `components/lead-form.tsx`
+  - `app/api/lead/route.ts`
+- **New files**:
+  - `config/website-configurator.ts`
+  - `lib/website-estimator.ts`
+  - `lib/website-estimate-storage.ts`
+  - `components/website-configurator.tsx`
+  - `app/(marketing)/pricing/pricing-configurator.css`
+  - `components/lead-estimate.css`
+  - `scripts/test-website-configurator.mjs`
+- **Webhook contract**: Existing `/api/lead` payload fields (`form_type`, `source`, `name`, `business_name`, `email`, `phone`, `preferred_contact`, `current_website`, `budget`, `timeline`, `details`, `business_summary`, `target_customer`, `primary_action`, `features`, `style_assets`, `submitted_at`, `page_url`, `user_agent`) are preserved unchanged. When a customer submits with an attached estimate, `website_estimate` is appended with server-recalculated fields (`estimate_reference`, `estimate_version`, `source`, `originating_page`, `category_id`, `category`, `website_size`, `website_size_label`, `additional_pages`, `contact_form`, `selected_feature_ids`, `resolved_feature_ids`, `auto_added_prerequisite_ids`, `auto_added_prerequisites`, `selected_features`, `dashboard_level`, `dashboard_monthly`, `optional_care_plan`, `care_plan_monthly`, `analytics_tracking`, `analytics_monthly`, `build_estimate`, `ongoing_monthly`, `ongoing_quarterly`, `payment_schedule`, `monthly_build_payment`, `monthly_combined_payment`, `quarterly_build_payment`, `quarterly_combined_payment`, `scheduled_build_total`, `first_year_estimate`, `custom_quote_needed`, `unpriced_items`, `unpriced_feature_ids`, `additional_requirements`, `estimate_only`, `standard_hosting_included`, `hosting_notice`, `created_at`). Request body cap bumped from 32 KB to 48 KB (`49_152` bytes). No credentials are exposed to frontend code, and the webhook fires only on form submission.
+- **Configuration instructions**: To add, remove, hide (`visible: false`), reorder (`sortOrder`), change category recommendations (`categories[].recommendedFeatureIds`), adjust prices (`price`, `monthlyPrice`, `baseSizes`, `additionalPage`, `dashboardTiers`, `carePlan`), or change payment-plan markup (`paymentPlan.markupMultiplier`), edit only `config/website-configurator.ts` — both the UI and server-side `/api/lead` recalculation read directly from it.
+- **Verification results**:
+  - `node scripts/test-website-configurator.mjs`: passed all 19 pricing, dependency, category-deduplication, custom-quote exclusion, and mocked `/api/lead` webhook contract checks (including `$300`/`$30/mo`, `$750`/`$75/mo`, `$1,100`/`$35/mo`, `$1,500`/`$35/mo`, `$2,500`/`$35/mo`, analytics + advanced dashboard `$45/mo`, `$50` photo uploads on contact forms, and tampered client-price rejection/recalculation).
+  - `node scripts/test-reply-preview.cjs`: passed all 145 existing checks (no regressions).
+  - Targeted `eslint` across all 10 new/modified TS/TSX/MJS files: 0 errors, 0 warnings (pre-existing untouched lint issues remain in `components/language-provider.tsx`, `components/osint-prospect-preview.tsx`, and `scripts/test-reply-preview.cjs`).
+  - `npm run build` (Next.js 16.2.6) and `npx tsc --noEmit`: both passed with exit code 0.
+  - End-to-end live browser QA against production server (`next start`) wired to a local mock webhook receiver (`127.0.0.1:3106`, zero live emails/webhooks sent): verified all 5 configurator steps, all QC calculations, Copy/Start over, full `/free-demo` <-> `/pricing?return=demo` round-trip with preserved fields + verified `website_estimate` payload capture, full `/contact` <-> `/pricing?return=contact` round-trip with preserved fields + Remove estimate + clean non-estimate payload capture, and 375px mobile responsiveness with zero document horizontal overflow.
+- **Deployment / Git status**: Pushed to branch `feat/website-pricing-configurator` (not pushed or merged to `main`).

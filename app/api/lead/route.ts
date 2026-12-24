@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { allowRequest, clientKey } from "@/lib/rate-limit";
+import { validateAndRecomputeWebsiteEstimate } from "@/lib/website-estimator";
 
 export const runtime = "nodejs";
 
@@ -10,7 +11,7 @@ const fieldLimits = {
   primary_action: 400, features: 3000, style_assets: 3000, tool: 80,
 } as const;
 const types = new Set(["contact", "demo", "tool_followup"]);
-const maxRequestBytes = 32_768;
+const maxRequestBytes = 49_152;
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -69,6 +70,20 @@ export async function POST(request: Request) {
     const allowed = ["url", "strategy", "scores", "fix_first"];
     const summary = Object.fromEntries(allowed.filter((name) => name in result).map((name) => [name, result[name]]));
     if (JSON.stringify(summary).length <= 6000) payload.tool_result = summary;
+  }
+
+  if (
+    (formType === "contact" || formType === "demo") &&
+    body.website_estimate !== undefined &&
+    body.website_estimate !== null
+  ) {
+    const validated = validateAndRecomputeWebsiteEstimate(body.website_estimate, {
+      formType,
+    });
+    if (!validated.ok) {
+      return NextResponse.json({ error: validated.error }, { status: 400 });
+    }
+    payload.website_estimate = validated.estimate;
   }
 
   if (!allowRequest("lead:" + clientKey(request), 5, 10 * 60 * 1000)) {

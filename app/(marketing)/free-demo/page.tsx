@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Check, Clock3, MousePointerClick } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, Clock3, MousePointerClick } from "lucide-react";
 import { LeadForm } from "@/components/lead-form";
 import { PageHero } from "@/components/page-hero";
 
@@ -50,6 +51,12 @@ export default function FreeDemoPage() {
               concept is not purchased, the work remains mine and may be reused or
               developed further.
             </p>
+            <div className="page-estimate-callout">
+              <Link href="/pricing?return=demo">
+                Already know what you want? See the estimated price here.
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </div>
           </div>
           <LeadForm type="demo" />
         </div>
