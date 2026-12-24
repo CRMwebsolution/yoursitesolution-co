@@ -437,15 +437,28 @@ export function WebsiteConfigurator() {
     );
   }
 
+  const upfrontSubLabel =
+    state.paymentSchedule === "full"
+      ? estimate.monthlyRecurringTotal > 0
+        ? `Build (${formatCurrency(estimate.buildTotal)}) + 1st month ongoing (${formatCurrency(estimate.monthlyRecurringTotal)})`
+        : "100% of estimated build"
+      : state.paymentSchedule === "monthly"
+        ? estimate.monthlyRecurringTotal > 0
+          ? `1st build payment (${formatCurrency(estimate.monthlyBuildPayment)}) + 1st month ongoing (${formatCurrency(estimate.monthlyRecurringTotal)})`
+          : "1st of 12 monthly build payments"
+        : estimate.quarterlyRecurringTotal > 0
+          ? `1st quarterly build (${formatCurrency(estimate.quarterlyBuildPayment)}) + 1st quarter ongoing (${formatCurrency(estimate.quarterlyRecurringTotal)})`
+          : "1st of 4 quarterly build payments";
+
   const paymentOptions = [
     {
       id: "full" as const,
       title: "Pay in full",
-      amount: formatCurrency(estimate.buildTotal),
-      unit: " one-time",
+      amount: formatCurrency(estimate.buildTotal + estimate.monthlyRecurringTotal),
+      unit: estimate.monthlyRecurringTotal > 0 ? " due upfront" : " one-time",
       description:
         estimate.monthlyRecurringTotal > 0
-          ? `100% of the estimated build cost upfront, plus ${formatCurrency(estimate.monthlyRecurringTotal)}/month (${formatCurrency(estimate.quarterlyRecurringTotal)}/quarter) in ongoing services.`
+          ? `100% of build (${formatCurrency(estimate.buildTotal)}) + 1st month of ongoing services (${formatCurrency(estimate.monthlyRecurringTotal)}) due upfront, then ${formatCurrency(estimate.monthlyRecurringTotal)}/month (${formatCurrency(estimate.quarterlyRecurringTotal)}/quarter if billed quarterly).`
           : "100% of the estimated build cost upfront. No monthly or quarterly build payments.",
     },
     {
@@ -455,8 +468,8 @@ export function WebsiteConfigurator() {
       unit: " /month",
       description:
         estimate.monthlyRecurringTotal > 0
-          ? `${formatCurrency(estimate.monthlyBuildPayment)}/mo build + ${formatCurrency(estimate.monthlyRecurringTotal)}/mo ongoing for 12 months, then ${formatCurrency(estimate.monthlyRecurringTotal)}/month.`
-          : `${formatCurrency(estimate.monthlyBuildPayment)}/month for 12 months (${formatCurrency(estimate.scheduledBuildTotal)} total build), then $0/month.`,
+          ? `${formatCurrency(estimate.monthlyCombinedPayment)} due upfront (${formatCurrency(estimate.monthlyBuildPayment)} 1st build payment + ${formatCurrency(estimate.monthlyRecurringTotal)} 1st month ongoing), 12 monthly payments total, then ${formatCurrency(estimate.monthlyRecurringTotal)}/month.`
+          : `${formatCurrency(estimate.monthlyBuildPayment)} due upfront (1st of 12 monthly payments, ${formatCurrency(estimate.scheduledBuildTotal)} total build), then $0/month.`,
     },
     {
       id: "quarterly" as const,
@@ -465,8 +478,8 @@ export function WebsiteConfigurator() {
       unit: " /quarter",
       description:
         estimate.quarterlyRecurringTotal > 0
-          ? `${formatCurrency(estimate.quarterlyBuildPayment)}/quarter build + ${formatCurrency(estimate.quarterlyRecurringTotal)}/quarter ongoing for 4 quarters, then ${formatCurrency(estimate.quarterlyRecurringTotal)}/quarter.`
-          : `${formatCurrency(estimate.quarterlyBuildPayment)}/quarter for 4 quarters (${formatCurrency(estimate.scheduledBuildTotal)} total build), then $0/quarter.`,
+          ? `${formatCurrency(estimate.quarterlyCombinedPayment)} due upfront (${formatCurrency(estimate.quarterlyBuildPayment)} 1st quarterly build + ${formatCurrency(estimate.quarterlyRecurringTotal)} 1st quarter ongoing), 4 quarterly payments total, then ${formatCurrency(estimate.quarterlyRecurringTotal)}/quarter.`
+          : `${formatCurrency(estimate.quarterlyBuildPayment)} due upfront (1st of 4 quarterly payments, ${formatCurrency(estimate.scheduledBuildTotal)} total build), then $0/quarter.`,
     },
   ];
 
@@ -1011,6 +1024,14 @@ export function WebsiteConfigurator() {
                 </p>
 
                 <div className="cfg-totals-grid" aria-label="Estimate totals breakdown">
+                  <div className="is-highlight cfg-total-wide">
+                    <span>Estimated due upfront</span>
+                    <strong>
+                      {formatCurrency(estimate.dueUpfront)}
+                      {estimate.customQuoteFeatures.length > 0 ? "+" : ""}
+                    </strong>
+                    <small>{upfrontSubLabel}</small>
+                  </div>
                   <div>
                     <span>One-time build price</span>
                     <strong>
@@ -1028,13 +1049,9 @@ export function WebsiteConfigurator() {
                       {formatCurrency(estimate.quarterlyRecurringTotal)}/qtr
                     </strong>
                   </div>
-                  <div className="is-highlight">
+                  <div>
                     <span>
-                      First-year estimated total (
-                      {state.paymentSchedule === "full"
-                        ? "pay in full"
-                        : "scheduled payments"}
-                      )
+                      First-year combined total (all 12 months, not due all at once)
                     </span>
                     <strong>
                       {formatCurrency(estimate.selectedFirstYearTotal)}
@@ -1270,9 +1287,24 @@ export function WebsiteConfigurator() {
 
           <div className="cfg-sum-row cfg-sum-row-strong">
             <span>
-              First-year estimated total (
-              {state.paymentSchedule === "full" ? "upfront" : "scheduled"})
+              Due upfront (
+              {state.paymentSchedule === "full"
+                ? estimate.monthlyRecurringTotal > 0
+                  ? "build + 1st mo"
+                  : "pay in full"
+                : state.paymentSchedule === "monthly"
+                  ? "1st month"
+                  : "1st quarter"}
+              )
             </span>
+            <b>
+              {formatCurrency(estimate.dueUpfront)}
+              {estimate.customQuoteFeatures.length > 0 ? "+" : ""}
+            </b>
+          </div>
+
+          <div className="cfg-sum-row">
+            <span>12-month combined total</span>
             <b>
               {formatCurrency(estimate.selectedFirstYearTotal)}
               {estimate.customQuoteFeatures.length > 0 ? "+" : ""}

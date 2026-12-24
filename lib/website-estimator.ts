@@ -68,6 +68,10 @@ export interface WebsiteEstimateCalculation {
   firstYearPayInFull: number;
   firstYearScheduled: number;
   selectedBuildTotal: number;
+  dueUpfrontBuild: number;
+  dueUpfrontOngoing: number;
+  dueUpfrontOngoingPeriod: "month" | "quarter";
+  dueUpfront: number;
   selectedFirstYearTotal: number;
 }
 
@@ -120,6 +124,10 @@ export interface WebsiteEstimatePayload {
   quarterly_build_payment: number;
   quarterly_combined_payment: number;
   scheduled_build_total: number;
+  due_upfront_build: number;
+  due_upfront_ongoing: number;
+  due_upfront_ongoing_period: "month" | "quarter";
+  due_upfront: number;
   first_year_estimate: number;
   custom_quote_needed: boolean;
   unpriced_items: string[];
@@ -392,6 +400,19 @@ export function calculateWebsiteEstimate(
 
   const selectedBuildTotal =
     paymentSchedule === "full" ? buildTotal : scheduledBuildTotal;
+  const dueUpfrontBuild =
+    paymentSchedule === "monthly"
+      ? monthlyBuildPayment
+      : paymentSchedule === "quarterly"
+        ? quarterlyBuildPayment
+        : buildTotal;
+  const dueUpfrontOngoingPeriod: "month" | "quarter" =
+    paymentSchedule === "quarterly" ? "quarter" : "month";
+  const dueUpfrontOngoing =
+    paymentSchedule === "quarterly"
+      ? quarterlyRecurringTotal
+      : monthlyRecurringTotal;
+  const dueUpfront = roundCurrency(dueUpfrontBuild + dueUpfrontOngoing);
   const selectedFirstYearTotal =
     paymentSchedule === "full" ? firstYearPayInFull : firstYearScheduled;
 
@@ -436,6 +457,10 @@ export function calculateWebsiteEstimate(
     firstYearPayInFull,
     firstYearScheduled,
     selectedBuildTotal,
+    dueUpfrontBuild,
+    dueUpfrontOngoing,
+    dueUpfrontOngoingPeriod,
+    dueUpfront,
     selectedFirstYearTotal,
   };
 }
@@ -499,6 +524,10 @@ export function buildWebsiteEstimatePayload(
     quarterly_build_payment: calc.quarterlyBuildPayment,
     quarterly_combined_payment: calc.quarterlyCombinedPayment,
     scheduled_build_total: calc.selectedBuildTotal,
+    due_upfront_build: calc.dueUpfrontBuild,
+    due_upfront_ongoing: calc.dueUpfrontOngoing,
+    due_upfront_ongoing_period: calc.dueUpfrontOngoingPeriod,
+    due_upfront: calc.dueUpfront,
     first_year_estimate: calc.selectedFirstYearTotal,
     custom_quote_needed: calc.customQuoteFeatures.length > 0,
     unpriced_items: calc.customQuoteFeatures.map((feature) => feature.name),
@@ -519,9 +548,12 @@ export function formatEstimatePlainText(
   const explicitSet = new Set(calc.explicitFeatureIds);
 
   const scheduleLabel: Record<PaymentScheduleId, string> = {
-    full: `Pay in full (${formatCurrency(calc.buildTotal)} one-time)`,
-    monthly: `Monthly for 12 months (${formatCurrency(calc.monthlyCombinedPayment)}/mo during year 1, then ${formatCurrency(calc.monthlyRecurringTotal)}/mo)`,
-    quarterly: `Quarterly for 4 quarters (${formatCurrency(calc.quarterlyCombinedPayment)}/quarter during year 1, then ${formatCurrency(calc.quarterlyRecurringTotal)}/quarter)`,
+    full:
+      calc.monthlyRecurringTotal > 0
+        ? `Pay in full (${formatCurrency(calc.dueUpfront)} due upfront: ${formatCurrency(calc.buildTotal)} build + ${formatCurrency(calc.monthlyRecurringTotal)} 1st month ongoing, then ${formatCurrency(calc.monthlyRecurringTotal)}/mo)`
+        : `Pay in full (${formatCurrency(calc.buildTotal)} due upfront)`,
+    monthly: `Monthly for 12 months (${formatCurrency(calc.monthlyCombinedPayment)} due upfront / per month during year 1, then ${formatCurrency(calc.monthlyRecurringTotal)}/mo)`,
+    quarterly: `Quarterly for 4 quarters (${formatCurrency(calc.quarterlyCombinedPayment)} due upfront / per quarter during year 1, then ${formatCurrency(calc.quarterlyRecurringTotal)}/quarter)`,
   };
 
   const lines: string[] = [
@@ -559,6 +591,11 @@ export function formatEstimatePlainText(
     }
   }
 
+  const upfrontBreakdown =
+    calc.dueUpfrontOngoing > 0
+      ? `${formatCurrency(calc.dueUpfront)} (${formatCurrency(calc.dueUpfrontBuild)} ${calc.paymentSchedule === "full" ? "build" : calc.paymentSchedule === "monthly" ? "1st monthly build payment" : "1st quarterly build payment"} + ${formatCurrency(calc.dueUpfrontOngoing)} 1st ${calc.dueUpfrontOngoingPeriod} ongoing)`
+      : formatCurrency(calc.dueUpfront);
+
   lines.push(
     "",
     `Dashboard level: ${calc.dashboardLevel ? `${WEBSITE_CONFIGURATOR_CONFIG.dashboardTiers[calc.dashboardLevel].label} (${formatCurrency(calc.dashboardMonthly)}/mo)` : "None required ($0/mo)"}`,
@@ -569,7 +606,8 @@ export function formatEstimatePlainText(
     `Recurring monthly charges: ${formatCurrency(calc.monthlyRecurringTotal)}/month`,
     `Recurring quarterly charges: ${formatCurrency(calc.quarterlyRecurringTotal)}/quarter`,
     `Preferred payment schedule: ${scheduleLabel[calc.paymentSchedule]}`,
-    `First-year estimated total: ${formatCurrency(calc.selectedFirstYearTotal)}`,
+    `Estimated due upfront: ${upfrontBreakdown}${calc.customQuoteFeatures.length > 0 ? "+" : ""}`,
+    `First-year combined estimate (all 12 months, not due all at once): ${formatCurrency(calc.selectedFirstYearTotal)}${calc.customQuoteFeatures.length > 0 ? "+" : ""}`,
   );
 
   if (calc.customQuoteFeatures.length > 0) {

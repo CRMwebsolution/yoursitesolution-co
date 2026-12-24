@@ -193,8 +193,25 @@ export function LeadForm({ type = "contact" }: LeadFormProps) {
           </div>
 
           <div className="lead-estimate-metrics">
+            <div className="is-upfront">
+              <span>
+                Due upfront (
+                {attachedEstimate.paymentSchedule === "full"
+                  ? attachedEstimate.monthlyRecurringTotal > 0
+                    ? "build + 1st mo"
+                    : "pay in full"
+                  : attachedEstimate.paymentSchedule === "monthly"
+                    ? "1st month"
+                    : "1st quarter"}
+                )
+              </span>
+              <strong>
+                {formatCurrency(attachedEstimate.dueUpfront)}
+                {attachedEstimate.customQuoteFeatures.length > 0 ? "+" : ""}
+              </strong>
+            </div>
             <div>
-              <span>Build estimate</span>
+              <span>One-time build</span>
               <strong>
                 {formatCurrency(attachedEstimate.buildTotal)}
                 {attachedEstimate.customQuoteFeatures.length > 0 ? "+" : ""}
@@ -206,18 +223,16 @@ export function LeadForm({ type = "contact" }: LeadFormProps) {
                 {formatCurrency(attachedEstimate.monthlyRecurringTotal)}/mo
               </strong>
             </div>
-            <div>
-              <span>
-                Year 1 ({PAYMENT_LABELS[attachedEstimate.paymentSchedule]})
-              </span>
-              <strong>
-                {formatCurrency(attachedEstimate.selectedFirstYearTotal)}
-                {attachedEstimate.customQuoteFeatures.length > 0 ? "+" : ""}
-              </strong>
-            </div>
           </div>
 
           <p className="lead-estimate-meta">
+            Plan: {PAYMENT_LABELS[attachedEstimate.paymentSchedule]} ·
+            12-month combined total (not due all at once):{" "}
+            <strong>
+              {formatCurrency(attachedEstimate.selectedFirstYearTotal)}
+              {attachedEstimate.customQuoteFeatures.length > 0 ? "+" : ""}
+            </strong>
+            .{" "}
             {attachedEstimate.features.length > 0
               ? `Features (${attachedEstimate.features.length}): ${attachedEstimate.features.map((f) => f.name).join(", ")}.`
               : "Base package with no additional paid features selected."}{" "}

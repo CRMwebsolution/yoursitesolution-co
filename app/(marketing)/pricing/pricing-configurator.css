@@ -931,6 +931,16 @@
   background: #eef4f1;
 }
 
+.cfg-totals-grid > div.cfg-total-wide {
+  grid-column: 1 / -1;
+}
+
+.cfg-totals-grid small {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
 .cfg-totals-grid span {
   color: var(--muted);
   font-size: 0.74rem;

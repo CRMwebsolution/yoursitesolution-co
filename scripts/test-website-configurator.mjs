@@ -222,7 +222,47 @@ check("payment schedules match exact formulas (monthly = build/10, quarterly = b
   assert.equal(single.monthlyBuildPayment, 30);
   assert.equal(single.quarterlyBuildPayment, 90);
   assert.equal(single.scheduledBuildTotal, 360);
+  assert.equal(single.dueUpfront, 30);
+  assert.equal(single.dueUpfrontBuild, 30);
+  assert.equal(single.dueUpfrontOngoing, 0);
+  assert.equal(single.dueUpfrontOngoingPeriod, "month");
   assert.equal(single.selectedFirstYearTotal, 360);
+
+  const bizFull = calculateWebsiteEstimate({
+    category: "service",
+    size: "business",
+    extraPages: 0,
+    contactForm: true,
+    selectedFeatureIds: ["gallery", "googleReviews", "photoUpload"],
+    carePlan: false,
+    paymentSchedule: "full",
+    notes: "",
+  });
+  // build: 750 + 150 admin + 50 gallery + 100 googleReviews + 50 photoUpload = 1100; basic dashboard = 25/mo
+  // due upfront (full): 1100 build + 25 1st month = 1125 (NOT 1400!)
+  assert.equal(bizFull.buildTotal, 1100);
+  assert.equal(bizFull.monthlyRecurringTotal, 25);
+  assert.equal(bizFull.dueUpfrontBuild, 1100);
+  assert.equal(bizFull.dueUpfrontOngoing, 25);
+  assert.equal(bizFull.dueUpfrontOngoingPeriod, "month");
+  assert.equal(bizFull.dueUpfront, 1125);
+  assert.equal(bizFull.selectedFirstYearTotal, 1400);
+
+  const bizMonthly = calculateWebsiteEstimate({
+    category: "service",
+    size: "business",
+    extraPages: 0,
+    contactForm: true,
+    selectedFeatureIds: ["gallery", "googleReviews", "photoUpload"],
+    carePlan: false,
+    paymentSchedule: "monthly",
+    notes: "",
+  });
+  // due upfront (monthly): 110 1st build + 25 1st month = 135
+  assert.equal(bizMonthly.dueUpfrontBuild, 110);
+  assert.equal(bizMonthly.dueUpfrontOngoing, 25);
+  assert.equal(bizMonthly.dueUpfrontOngoingPeriod, "month");
+  assert.equal(bizMonthly.dueUpfront, 135);
 
   const biz = calculateWebsiteEstimate({
     category: "membership",
@@ -235,6 +275,7 @@ check("payment schedules match exact formulas (monthly = build/10, quarterly = b
     notes: "",
   });
   // build: 750 + 150 (admin) + 150 (members) = 1050; recurring: 35 (adv) + 10 (analytics) + 25 (care) = 70/mo (210/qtr)
+  // due upfront (quarterly): 315 1st quarterly build + 210 1st quarter ongoing = 525
   assert.equal(biz.buildTotal, 1050);
   assert.equal(biz.monthlyRecurringTotal, 70);
   assert.equal(biz.quarterlyRecurringTotal, 210);
@@ -242,6 +283,10 @@ check("payment schedules match exact formulas (monthly = build/10, quarterly = b
   assert.equal(biz.monthlyCombinedPayment, 175);
   assert.equal(biz.quarterlyBuildPayment, 315);
   assert.equal(biz.quarterlyCombinedPayment, 525);
+  assert.equal(biz.dueUpfrontBuild, 315);
+  assert.equal(biz.dueUpfrontOngoing, 210);
+  assert.equal(biz.dueUpfrontOngoingPeriod, "quarter");
+  assert.equal(biz.dueUpfront, 525);
   assert.equal(biz.scheduledBuildTotal, 1260);
   assert.equal(biz.selectedFirstYearTotal, 1260 + 12 * 70);
 });
@@ -427,6 +472,10 @@ function makeLeadRequest(body) {
     assert.equal(est.feature_monthly, 10);
     assert.equal(est.ongoing_monthly, 45);
     assert.equal(est.ongoing_quarterly, 135);
+    assert.equal(est.due_upfront_build, 1100);
+    assert.equal(est.due_upfront_ongoing, 45);
+    assert.equal(est.due_upfront_ongoing_period, "month");
+    assert.equal(est.due_upfront, 1145);
     assert.equal(est.first_year_estimate, 1100 + 12 * 45);
     assert.deepEqual([...est.auto_added_prerequisite_ids], ["admin"]);
     const analyticsRow = est.selected_features.find((f) => f.id === "analytics");
@@ -479,6 +528,10 @@ function makeLeadRequest(body) {
     assert.equal(est.ongoing_monthly, 25);
     assert.equal(est.monthly_build_payment, 120);
     assert.equal(est.monthly_combined_payment, 145);
+    assert.equal(est.due_upfront_build, 120);
+    assert.equal(est.due_upfront_ongoing, 25);
+    assert.equal(est.due_upfront_ongoing_period, "month");
+    assert.equal(est.due_upfront, 145);
     assert.equal(est.custom_quote_needed, true);
     assert.deepEqual([...est.unpriced_items], ["Custom existing-software integration"]);
   });

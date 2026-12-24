@@ -1,6 +1,10 @@
 /* Shared styles for the pricing configurator prompt and compact estimate summary
    displayed on /free-demo and /contact pages. */
 
+#lead-form {
+  scroll-margin-top: 120px;
+}
+
 .page-estimate-callout {
   margin-top: 1.5rem;
   border: 1px solid rgba(31, 74, 58, 0.22);
@@ -156,6 +160,11 @@
   border-radius: 5px;
   background: var(--paper-light);
   padding: 0.55rem 0.7rem;
+}
+
+.lead-estimate-metrics div.is-upfront {
+  border-color: var(--pine);
+  background: #eef4f1;
 }
 
 .lead-estimate-metrics span {

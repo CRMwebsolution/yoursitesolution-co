@@ -136,3 +136,44 @@
   - `npm run build` (Next.js 16.2.6) and `npx tsc --noEmit`: both exited `0`.
   - Live browser QA against local production server (`next start`) wired to a temporary local mock webhook (`127.0.0.1:3108`, zero live communications): verified all v2.2 catalog items, 44 unique features (0 duplicates), absence of removed features, `photoUpload` ↔ contact-form coupling, `googleReviews` (`$850` / `$0/mo`), `independentReviews` (`$1,050` / `$25/mo`), `independentReviews` + `analytics` (`$1,050` / `$35/mo` / `$105/qtr`), `/contact` ↔ `/pricing?return=contact` round-trip with server-verified v2.2 payload capture, and 375px mobile step-bar fit with zero horizontal overflow.
 - **Deployment / Git status**: Pushed to branch `feat/website-pricing-configurator` (not pushed or merged to `main`).
+
+
+## 2026-12-24 11:40 AM EST — Antigravity
+
+### What it did
+
+- Separated **Due Upfront** (build or 1st build installment + 1st ongoing installment) from the **12-month combined total (not due all at once)** across the website configurator, `/contact` and `/free-demo` summary cards, `/api/lead` payload, and copied text estimates:
+  - Updated `lib/website-estimator.ts` to compute and return authoritative `dueUpfrontBuild`, `dueUpfrontOngoing`, `dueUpfrontOngoingPeriod` (`"month" | "quarter"`), and `dueUpfront` (`roundCurrency(dueUpfrontBuild + dueUpfrontOngoing)`), plus server-recalculated `due_upfront_build`, `due_upfront_ongoing`, `due_upfront_ongoing_period`, and `due_upfront` fields on `WebsiteEstimatePayload`:
+    - `full` (Pay in full): `buildTotal + monthlyRecurringTotal` (100% build + 1st month ongoing).
+    - `monthly`: `monthlyBuildPayment + monthlyRecurringTotal` (1st monthly build installment + 1st month ongoing).
+    - `quarterly`: `quarterlyBuildPayment + quarterlyRecurringTotal` (1st quarterly build installment + 1st quarter ongoing).
+    - Updated `formatEstimatePlainText` to present `Estimated due upfront` with its exact breakdown and explicitly note `First-year combined estimate (all 12 months, not due all at once)`.
+  - Updated `components/website-configurator.tsx` and `app/(marketing)/pricing/pricing-configurator.css` so Step 5 payment option cards, the Step 5 totals breakdown (`Estimated due upfront` highlighted primary card), and the running sidebar display the exact due-upfront breakdown (e.g. `$1,100` build + `$25/mo` -> `$1,125` Pay in full, `$135` Monthly, `$405` Quarterly) while explicitly labeling the 12-month combined total as not due all at once.
+  - Updated `components/lead-form.tsx` and `components/lead-estimate.css` so the compact configured-website card on `/contact` and `/free-demo` highlights **Due upfront**, **One-time build**, and **Ongoing services**, clarifies the 12-month combined total in the meta line, and adds `#lead-form { scroll-margin-top: 120px; }` so anchor jumps clear the sticky header.
+  - Updated `scripts/test-website-configurator.mjs` with automated assertions for `dueUpfront*` and server-recomputed `due_upfront*` fields across `full`, `monthly`, and `quarterly` schedules.
+
+### Database changes
+
+- None.
+
+### Other relevant changes
+
+- **Modified files**:
+  - `lib/website-estimator.ts`
+  - `components/website-configurator.tsx`
+  - `app/(marketing)/pricing/pricing-configurator.css`
+  - `components/lead-form.tsx`
+  - `components/lead-estimate.css`
+  - `scripts/test-website-configurator.mjs`
+- **Webhook contract additions**: Appends server-recalculated `due_upfront_build`, `due_upfront_ongoing`, `due_upfront_ongoing_period` (`"month" | "quarter"`), and `due_upfront` to `website_estimate` on `/api/lead` submissions; all existing fields remain preserved.
+- **n8n workflow updates (`ewZDI3diwjEVr2aR`)**:
+  - Updated and published **Your Site Solution - Contact Research and Replies** (`https://n8n.southernautomate.com/workflow/ewZDI3diwjEVr2aR`, active version `6b44faed-0134-49e7-8f01-3b6026c3b54c`) to parse v2.2 `website_estimate` and `due_upfront*` (with exact computed fallback if omitted), instruct AI assessment/reply prompts that upfront due is never a full year of ongoing fees at once, upgrade both `Send Owner Brief` and `Send Customer Reply` to branded scannable HTML emails (with plain-text fallbacks) whose leading KPI box highlights **Due Upfront** + breakdown followed by **Build Price** and **Ongoing**, and keep full execution logging enabled (`saveDataSuccessExecution: "all"`, `saveDataErrorExecution: "all"`, `saveManualExecutions: true`, `errorWorkflow: "vxwhtCC2LjTcKmwx"`).
+- **Verification results**:
+  - `node scripts/test-website-configurator.mjs`: passed all 24 checks (including `full` `$1,125`, `monthly` `$135`, and `quarterly` `$405` upfront-due assertions).
+  - `node scripts/test-reply-preview.cjs`: passed all 145 existing checks.
+  - Local n8n upfront-due script verification: passed (`$1,125` full, `$135` monthly, `$405` quarterly in both HTML and plain-text email outputs).
+  - Targeted `eslint` on modified TS/TSX/MJS files: 0 errors, 0 warnings.
+  - `npm run build` (Next.js 16.2.6 production build + TypeScript): exited `0`.
+  - Live browser verification on `/pricing` and `/contact#lead-form`: confirmed `$1,125` (Pay in full), `$135` (Monthly), and `$405` (Quarterly) upfront figures across Step 5, sidebar, and compact `/contact` summary card.
+  - Live n8n `get_workflow_details` check: confirmed version `6b44faed-0134-49e7-8f01-3b6026c3b54c` is active and published.
+- **Deployment / Git status**: Pushed to branch `feat/website-pricing-configurator` (not pushed or merged to `main`).
