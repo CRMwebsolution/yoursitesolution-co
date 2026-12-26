@@ -197,3 +197,36 @@
   - `npm run build` (Next.js 16.2.6 + TypeScript): exited `0` (36/36 static pages generated).
 - **Related live automation**: n8n workflow `ewZDI3diwjEVr2aR` (**Your Site Solution - Contact Research and Replies**, active version `6b44faed-0134-49e7-8f01-3b6026c3b54c`) is already published live and matches the v2.2 + `due_upfront*` payload contract.
 - **Deployment / Git status**: Pushed `main` to `origin/main` per explicit request (`push to main`). If Vercel automatic production deployment is connected to `main`, it will trigger automatically from this push; no separate manual production deploy was run.
+
+
+## 2026-12-26 9:42 AM EST — Codex
+
+### What it did
+
+- Pinned Next.js and eslint-config-next to 16.5.3 and regenerated the npm lockfile to apply the December Next.js security fixes. React and React DOM remain at 19.2.6.
+
+### Database changes
+
+- None.
+
+### Other relevant changes
+
+- Verified a clean npm install, production build and TypeScript check, 169 existing test checks, and 12 local HTTP smoke checks. The smoke checks did not call live webhooks.
+- Full lint reports the same 8 errors and 2 warnings under both the old and new ESLint presets.
+- This is a feature-branch push for Vercel preview verification. No merge or production promotion is part of this push.
+
+## 2026-12-26 9:46 AM EST — Codex
+
+### What it did
+
+- Merged the verified Next.js 16.5.3 security patch from fix/nextjs-security-16-5-3 (cd9cac1) into main for Your Site Solution.
+
+### Database changes
+
+- None.
+
+### Other relevant changes
+
+- The exact source commit passed a clean npm install, production build and TypeScript check, 169 existing checks, and 12 local HTTP smoke checks. Lint reports the same existing 8 errors and 2 warnings with both presets.
+- The Vercel preview for cd9cac1 was ready on Next.js 16.5.3 and returned HTTP 200 for the homepage, pricing, and contact pages.
+- This main push triggers the configured Vercel production deployment. The production build and domain assignment will be verified after the push.
